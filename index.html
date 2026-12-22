@@ -4,17 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0a1210" />
-  <meta name="description" content="VitalFit — Nhật ký tập gym, số đo cơ thể, dinh dưỡng và sức khỏe riêng tư." />
+  <meta name="description" content="Vibuff — Nhật ký tập gym, số đo cơ thể, dinh dưỡng và sức khỏe riêng tư." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="VitalFit" />
-  <title>VitalFit · Your fitness space</title>
-  <link rel="stylesheet" href="scrollcraft/scrollcraft.app.css?v=7.5.2" />
-  <link rel="stylesheet" href="styles.css?v=7.5.2" />
-  <link rel="stylesheet" href="scroll.css?v=7.5.2" />
+  <meta name="apple-mobile-web-app-title" content="Vibuff" />
+  <title>Vibuff · Your fitness space</title>
+  <link rel="stylesheet" href="scrollcraft/scrollcraft.app.css?v=7.6.0" />
+  <link rel="stylesheet" href="styles.css?v=7.6.0" />
+  <link rel="stylesheet" href="scroll.css?v=7.6.0" />
   <style>
     /* Màn hình mở app: câu động lực hiện từng chữ. Nằm ngoài #app để app tải ngay bên dưới. */
     .vf-splash{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:32px 28px calc(32px + env(safe-area-inset-bottom));background:radial-gradient(90% 46% at 82% -6%,#1c5a4180 0%,#1c5a4100 100%),#0a1210;color:#f0fff6;cursor:pointer;transition:opacity .32s ease-out,transform .32s ease-out}
@@ -32,8 +32,8 @@
     @media (prefers-reduced-motion:reduce){.vf-splash-say span{animation:none;opacity:1;transform:none}.vf-splash-bar i{animation:none;width:100%;opacity:.5}.vf-splash{transition:none}}
   </style></head>
 <body>
-  <div id="vf-splash" class="vf-splash" role="status" aria-label="Đang mở VitalFit">
-    <div class="vf-splash-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#36f58c"/><path d="M17 17h9.5L32 36.5 37.5 17H47L36.5 48h-9z" fill="#04120a"/></svg><span>VITAL<b>FIT</b></span></div>
+  <div id="vf-splash" class="vf-splash" role="status" aria-label="Đang mở Vibuff">
+    <div class="vf-splash-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#36f58c"/><path d="M17 17h9.5L32 36.5 37.5 17H47L36.5 48h-9z" fill="#04120a"/></svg><span>VI<b>BUFF</b></span></div>
     <p class="vf-splash-say" id="vf-say">Mở app lên là bạn đã thành công rồi.</p>
     <div class="vf-splash-bar" aria-hidden="true"><i></i></div>
   </div>
@@ -59,9 +59,20 @@
   </script>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
-  <script src="/vitalfit/shop-config.js"></script>
-  <script src="scrollcraft/scrollcraft.js?v=7.5.2"></script>
-  <script src="scroll.js?v=7.5.2"></script>
-  <script src="app.js?v=7.5.2"></script>
+  <script>
+  /* shop-config.js nằm ở kho trang quản lý. Thử địa chỉ khớp với tên kho hiện tại trước, không có thì thử địa chỉ còn lại. */
+  (function(){
+    var dirs=['/vibuff-admin/','/vitalfit/'];
+    if(location.pathname.indexOf('/vitalfit-health/')===0)dirs.reverse();
+    window.VIBUFF_SITE=dirs[0];window.VIBUFF_SITE_ALT=dirs[1];
+    document.write('<script src="'+dirs[0]+'shop-config.js"><\/script>');
+  })();
+  </script>
+  <script>
+  if(!window.VITALFIT_SHOP){window.VIBUFF_SITE=window.VIBUFF_SITE_ALT;document.write('<script src="'+window.VIBUFF_SITE+'shop-config.js"><\/script>')}
+  </script>
+  <script src="scrollcraft/scrollcraft.js?v=7.6.0"></script>
+  <script src="scroll.js?v=7.6.0"></script>
+  <script src="app.js?v=7.6.0"></script>
 </body>
 </html>
