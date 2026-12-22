@@ -1499,6 +1499,157 @@ v51card=function(){const html=_v62card(),p=v51plan();if(!html||!p)return html;co
  const pe=r.querySelector('.v51-today-head p');if(pe)pe.textContent=`${d.main} bài chính · ${d.acc} bổ trợ · cardio ${d.cardio} phút · nghỉ ${V4.rest||90}s giữa hiệp`;
  const t=document.createElement('template');t.innerHTML=v62readyHTML();r.querySelector('.v51-preview')?.before(t.content)})};
 
+// ===== V7 · Một link, 4 tab: Hôm nay (gồm Tập luyện) · Ăn uống · Cơ thể (gồm số đo, mục tiêu) · Cửa hàng =====
+// Trang chủ cũ (repo vitalfit) gộp vào đây: cửa hàng thành tab riêng, PT và phòng tập nằm trong trang Tài khoản.
+// Chỉ sắp xếp lại giao diện và đọc/ghi các bảng sẵn có, không đổi bảng Supabase.
+const V7={intro:!localStorage.getItem('vitalfit-seen')&&state.authTab==='login',guest:null};
+const V7tabs=[['workouts','Hôm nay','dashboard'],['nutrition','Ăn uống','meal'],['progress','Cơ thể','trending'],['shop','Cửa hàng','bag']];
+Object.assign(icons,{bag:'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M8.5 8V7a3.5 3.5 0 0 1 7 0v1"/>',minus:'<path d="M5 12h14"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>'});
+nav.splice(0,nav.length,...V7tabs);
+
+// ---------- Hôm nay = buổi tập + ăn uống + chuỗi ngày ----------
+function v7foodCard(){const t=v4targets(),eat=sumForToday('calories'),p=sumForToday('protein_g');
+ const row=(l,v,g,u)=>`<div class="v7-meter"><span>${l}</span><b>${nf(v,0)}${g?` / ${nf(g,0)}`:''} ${u}</b><div class="v4-progress"><div style="width:${g?Math.min(100,v/g*100):0}%"></div></div></div>`;
+ return `<section class="card v7-food"><div class="v7-row"><h3>Ăn hôm nay</h3><button type="button" class="btn btn-ghost btn-sm" data-nav="nutrition">${I('plus','sm')} Thêm món</button></div>${row('Calo',eat,t.kcal,'kcal')}${row('Đạm',p,t.protein,'g')}</section>`}
+function v7recent(){return v6dom(v6historyCard(),r=>{const c=r.firstElementChild;c.classList.remove('card');c.querySelector('h3')?.remove();const a=c.querySelector('.v6-more [data-nav="workouts"]');if(a){delete a.dataset.nav;a.dataset.v6Open='hist'}})}
+function v7installCard(){return v48standalone()||localStorage.getItem(V48hideKey)?'':`<section class="card v7-install"><span>${I('download','sm')} Đặt VitalFit ra màn hình chính</span><div><button type="button" class="btn btn-ghost btn-sm" data-v48-install>Xem cách cài</button><button type="button" class="btn btn-text btn-sm" data-v48-hide>Để sau</button></div></section>`}
+// Thẻ buổi tập: nút bắt đầu lên đầu, danh sách bài và phần hồi phục thu gọn bên dưới.
+const _v7card=v51card;
+v51card=function(){const html=_v7card(),p=v51plan();if(!html||!p)return html;const plan=v4plan(),next=v4nextDay();return v6dom(html,r=>{
+ const box=r.querySelector('.v51-today'),head=r.querySelector('.v51-today-head'),cta=box.querySelector('.v51-cta,.v51-allok')||box.querySelector(':scope > p.muted.small:not(.v51-hint)'),ol=r.querySelector('.v51-preview'),ready=r.querySelector('.v62-ready');
+ r.querySelector('.v51-week')?.remove();r.querySelector('.v51-hint')?.remove();
+ const tag=head.querySelector('.tag');if(tag)tag.textContent=`BUỔI ${p.pd}/${plan.length}${p.pd===next?'':' · ĐÃ ĐỔI'}`;
+ const fold=(k,t,node,open)=>{const d=document.createElement('details');d.className='v7-sub';d.dataset.v6Fold=k;if(v6isOpen(k,open))d.open=true;d.innerHTML=`<summary><span>${t}</span>${I('chevronDown','sm v6-caret')}</summary>`;d.append(node);return d};
+ const lv=v62level(),rd=v62ready();
+ const after=[];if(ready){ready.querySelector('.v62-ready-h')?.remove();after.push(fold('ready',rd?.sleep&&rd?.tired?`Sức hôm nay: <b>${['đủ sức','giảm nhẹ','tập nhẹ'][lv]}</b>`:'Ngủ ít hoặc đang mệt? Giảm nhẹ buổi tập',ready,false))}
+ if(ol)after.push(fold('list',`Xem ${p.day.ex.length} bài`,ol,false));
+ const sel=document.createElement('label');sel.className='v7-swap';sel.innerHTML=`<span>Đổi buổi</span><select class="select" data-v4-day>${plan.map((d,i)=>`<option value="${i+1}" ${i+1===p.pd?'selected':''}>${esc(d.name)}${i+1===next?' (hôm nay)':''}</option>`).join('')}</select>`;
+ if(cta)head.after(cta);box.append(...after);if(plan.length>1)box.append(sel)})};
+const _v7workouts=workoutsPage;
+workoutsPage=function(){const name=esc((state.profile?.display_name||'bạn').trim().split(' ').pop());return v6dom(_v7workouts(),r=>{
+ const tb=r.querySelector('.topbar');if(tb)tb.outerHTML=pageHeader('Hôm nay',`${v4dayLabel(today())} · Chào ${state.profile?.display_name?state.profile.display_name.trim().split(' ').pop():'bạn'}`);
+ const card=r.querySelector('.v51-today'),put=(ref,html)=>{const t=document.createElement('template');t.innerHTML=html;ref.after(t.content)};
+ if(card){put(card,v7foodCard()+v6streakCard()+v7installCard());
+  if(!v4setupDone()){const t=document.createElement('template');t.innerHTML=`<div class="v4-onboard">${I('info','sm')}<span><b>Bước đầu tiên:</b> nhập chiều cao, tuổi và cân nặng để app tạo giáo án và mục tiêu ăn uống cho bạn.</span></div>${v31setup()}`;card.before(t.content)}}
+ const cov=r.querySelector('.v6-note'),sub=[...r.querySelectorAll('.v6-subhead')].find(x=>x.textContent==='Tùy chọn khác');if(cov&&sub)sub.after(cov);
+ if(sub)sub.insertAdjacentHTML('afterend',v6foldHTML('recent','clock','Nhật ký gần đây','Buổi tập, bữa ăn và kỷ lục cá nhân',v7recent(),false));
+ })};
+
+// ---------- Cơ thể = tiến độ + số đo + mục tiêu ----------
+const _v7progress=progressPage,_v7profile=profilePage;
+progressPage=function(){const prof=document.createElement('template');prof.innerHTML=_v7profile();
+ const setup=prof.content.querySelector('[data-v6-fold="setup"]'),body=prof.content.querySelector('.v6-prof-body');
+ const dates=v6miles(),last=dates[dates.length-1],first=dates[0],now=last?v6valuesAt(last):{},base=first?v6valuesAt(first):{};
+ const tiles=[['weight_kg','Cân nặng','kg'],['waist_cm','Vòng eo','cm'],['chest_cm','Vòng ngực','cm']].map(([k,l,u])=>{const v=now[k],d=v!=null&&base[k]!=null&&first!==last?Math.round((v-base[k])*10)/10:null;return `<div class="v6-tile ${v==null?'empty':''}"><small>${l}</small><b>${v==null?'—':nf(v)}<i>${v==null?'':u}</i></b>${d?`<em>${d>0?'+':''}${nf(d)} từ đầu</em>`:''}</div>`}).join('');
+ return v6dom(_v7progress(),r=>{
+  const tb=r.querySelector('.topbar');if(tb)tb.outerHTML=pageHeader('Cơ thể','Số đo, mục tiêu và tiến độ của bạn.');
+  const head=document.createElement('section');head.className='card v7-body';head.innerHTML=`<div class="v7-row"><div><h3>Số đo của bạn</h3><p class="muted small">${last?`Đo lần cuối ${dateNice(last).slice(0,5)}`:'Chưa có số đo nào'}</p></div><button type="button" class="btn btn-primary btn-sm" data-v6-open="measure">${I('plus','sm')} Đo mới</button></div><div class="v6-tiles">${tiles}</div><button type="button" class="v7-goal" data-v7-goal><span>${I('target','sm')} ${esc(v3goal())} · ${trainingDays()} buổi/tuần</span><b>Sửa</b></button>`;
+  const hd=r.querySelector('.topbar');hd?hd.after(head):r.prepend(head);
+  const measure=r.querySelector('[data-v6-fold="measure"]');if(measure)head.after(measure);
+  if(setup)(measure||head).after(setup);
+  if(body){const t=document.createElement('template');t.innerHTML=v6foldHTML('compare','body','So sánh theo từng lần đo','Mô hình cơ thể ở từng mốc và mục tiêu','',false);t.content.querySelector('.v6-fold-body').append(body);const ref=r.querySelector('[data-v6-fold="mhist"]');ref?ref.before(t.content):r.append(t.content)}
+ })};
+function v7goal(){state.page='progress';V6.fold.setup=true;state.mobileMore=false;render();setTimeout(()=>document.querySelector('[data-v6-fold="setup"]')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),40)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-v7-goal],[data-v4-goto]')){e.preventDefault();e.stopPropagation();v7goal()}},true);
+
+// ---------- Tài khoản (mở từ ảnh đại diện) ----------
+profilePage=function(){const p=state.profile||{},item=(attr,ic,t,s)=>`<button type="button" class="v7-item" ${attr}>${I(ic)}<span><b>${t}</b><small>${s}</small></span>${I('chevron','sm')}</button>`;
+ return v6dom(_v7profile(),r=>{r.querySelector('.v6-prof')?.remove();r.querySelector('[data-v6-fold="setup"]')?.remove();
+ const tb=r.querySelector('.topbar');if(tb)tb.outerHTML=pageHeader('Tài khoản',p.display_name||'Thành viên');
+ const t=document.createElement('template');t.innerHTML=`<section class="card v7-menu">${item('data-v7-goal','target','Thông tin và mục tiêu',`${esc(v3goal())} · ${trainingDays()} buổi/tuần`)}${item('data-nav="connect"','users','PT và phòng tập','Tìm người hướng dẫn, chỗ tập hoặc gửi hồ sơ')}${item('data-v48-install','download','Cài app vào điện thoại','Mở từ màn hình chính như app thường')}${state.admin?item('data-nav="coach"','activity','Huấn luyện viên','Thành viên đã chia sẻ tiến độ')+`<a class="v7-item" href="/vitalfit/admin.html">${I('bag')}<span><b>Quản lý cửa hàng</b><small>Sản phẩm, đơn hàng, PT, phòng tập</small></span>${I('chevron','sm')}</a>`:''}${item('data-action="logout"','logout','Đăng xuất',esc(state.user?.email||''))}</section>`;
+ const hd=r.querySelector('.topbar');hd?hd.after(t.content):r.prepend(t.content)})};
+
+// ---------- Cửa hàng ----------
+const V7cartKey='vitalfit-cart',V7cfg=window.VITALFIT_SHOP||{};
+const V7s={products:[],gyms:[],trainers:[],status:'idle',cat:'Tất cả',view:'list',order:null,kind:'gymer',cart:(()=>{try{const c=JSON.parse(localStorage.getItem(V7cartKey));return Array.isArray(c)?c:[]}catch(e){return []}})()};
+const V7demo=[{id:'d1',name:'Whey Isolate 2lb',category:'Dinh dưỡng',price:1150000,sale_price:990000,stock:12,description:'25 g đạm mỗi muỗng, vị socola.'},{id:'d2',name:'Găng tay tập tạ',category:'Phụ kiện',price:220000,sale_price:null,stock:30,description:'Đệm lòng bàn tay, quấn cổ tay.'},{id:'d3',name:'Áo tank top VitalFit',category:'Quần áo',price:290000,sale_price:249000,stock:20,description:'Vải thun lạnh, thoáng khí.'},{id:'d4',name:'Bình lắc 700 ml',category:'Phụ kiện',price:120000,sale_price:null,stock:0,description:'Có lưới đánh tan bột.'}];
+const v7money=v=>(Number(v)||0).toLocaleString('vi-VN')+'đ',v7url=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+const v7price=p=>p.sale_price!=null&&p.sale_price<p.price?p.sale_price:p.price,v7max=p=>p.stock==null?99:p.stock;
+const v7count=()=>V7s.cart.reduce((s,c)=>s+c.qty,0),v7lines=()=>V7s.cart.map(c=>({...c,p:V7s.products.find(p=>p.id===c.id)})).filter(l=>l.p);
+function v7saveCart(){try{localStorage.setItem(V7cartKey,JSON.stringify(V7s.cart))}catch(e){}}
+const v7public=()=>state.user?['shop','connect'].includes(state.page):!!V7.guest;
+async function v7load(){if(V7s.status==='loading'||V7s.status==='ok')return;
+ if(state.mode==='demo'){V7s.products=V7demo;V7s.status='ok';return}
+ V7s.status='loading';const get=t=>request(`${BASE}/rest/v1/${t}?select=*&is_active=eq.true&order=sort_order.asc,created_at.desc`,'GET',null,PUBLIC_KEY);
+ try{[V7s.products,V7s.gyms,V7s.trainers]=await Promise.all(['shop_products','partner_gyms','partner_trainers'].map(get));V7s.status='ok';V7s.cart=V7s.cart.filter(c=>V7s.products.some(p=>p.id===c.id));v7saveCart()}
+ catch(err){V7s.status='error'}
+ if(v7public())render()}
+function v7media(url,name){const u=v7url(url);return u?`<img class="v7-img" src="${esc(u)}" alt="${esc(name)}" loading="lazy">`:`<div class="v7-img v7-ph" aria-hidden="true">${I('bag')}</div>`}
+function v7wait(){return V7s.status==='error'?`<section class="card v7-empty"><p>Chưa tải được. Kiểm tra mạng rồi thử lại.</p><button type="button" class="btn btn-ghost" data-v7="reload">Thử lại</button></section>`:`<section class="card v7-empty"><p class="muted">Đang tải…</p></section>`}
+const v7qty=l=>`<div class="v7-qty"><button type="button" data-v7="qty" data-id="${esc(l.id)}" data-d="-1" aria-label="Bớt">${I('minus','sm')}</button><b>${l.qty}</b><button type="button" data-v7="qty" data-id="${esc(l.id)}" data-d="1" aria-label="Thêm">${I('plus','sm')}</button></div>`;
+function v7shopList(){if(!V7s.products.length)return `<section class="card v7-empty">${I('bag')}<h3>Cửa hàng sắp mở</h3><p class="muted">Đồ tập và dinh dưỡng sẽ hiện ở đây khi có hàng.</p></section>`;
+ const cats=['Tất cả',...new Set(V7s.products.map(p=>p.category).filter(Boolean))];if(!cats.includes(V7s.cat))V7s.cat='Tất cả';
+ return `${state.mode==='demo'?'<p class="v7-demo">Sản phẩm mẫu, chỉ để xem trước giao diện.</p>':''}${cats.length>2?`<div class="v7-chips">${cats.map(c=>`<button type="button" class="${c===V7s.cat?'on':''}" data-v7="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<div class="v7-grid">${V7s.products.filter(p=>V7s.cat==='Tất cả'||p.category===V7s.cat).map(p=>{const out=p.stock!=null&&p.stock<=0,sale=v7price(p)<p.price,line=V7s.cart.find(c=>c.id===p.id);
+  return `<article class="card v7-prod">${v7media(p.image_url,p.name)}<h3>${esc(p.name)}</h3>${p.description?`<p class="muted small">${esc(p.description)}</p>`:''}<div class="v7-price"><b>${v7money(v7price(p))}</b>${sale?`<s>${v7money(p.price)}</s>`:''}</div>${line&&!out?v7qty(line):`<button type="button" class="btn btn-primary full" data-v7="add" data-id="${esc(p.id)}" ${out?'disabled':''}>${out?'Hết hàng':'Thêm vào giỏ'}</button>`}</article>`}).join('')}</div><p class="form-note">Một số liên kết có thể là liên kết affiliate: VitalFit nhận hoa hồng nhỏ, giá bạn trả không đổi. <a href="${V52privacy}#affiliate" target="_blank" rel="noopener">Tìm hiểu thêm</a>.</p>`}
+function v7totals(){const sub=v7lines().reduce((s,l)=>s+v7price(l.p)*l.qty,0),ship=Number(V7cfg.shippingFee)||0;return `<div class="v7-total"><div><span>Tạm tính</span><b>${v7money(sub)}</b></div><div><span>Giao hàng</span><b>${ship?v7money(ship):'Miễn phí'}</b></div><div class="sum"><span>Tổng</span><b>${v7money(sub+ship)}</b></div></div>`}
+function v7bank(code){return V7cfg.bankAccount?`<p class="form-note">Chuyển khoản tới <b>${esc(V7cfg.bankName)}</b>, số tài khoản <b>${esc(V7cfg.bankAccount)}</b>${V7cfg.bankOwner?`, ${esc(V7cfg.bankOwner)}`:''}.${code?` Nội dung: <b>${esc(code)}</b>.`:' Nội dung chuyển khoản là mã đơn, hiện sau khi đặt.'}</p>`:''}
+function v7cart(){const ls=v7lines(),back=`<button type="button" class="btn btn-text btn-sm" data-v7="view" data-view="list">← Tiếp tục xem hàng</button>`;
+ if(V7s.view==='done'){const o=V7s.order||{};return `<section class="card v7-empty">${I('check')}<h3>Đặt hàng thành công</h3><p>Mã đơn <b>${esc(o.code)}</b>, tổng ${v7money(o.total)}.</p><p class="muted">VitalFit sẽ gọi để xác nhận đơn.${V7cfg.hotline?` Cần gấp thì gọi ${esc(V7cfg.hotline)}.`:''}</p>${o.payment==='bank'?v7bank(o.code):''}<button type="button" class="btn btn-primary" data-v7="view" data-view="list">Về cửa hàng</button></section>`}
+ if(!ls.length)return `<section class="card v7-empty"><h3>Giỏ hàng đang trống</h3><button type="button" class="btn btn-ghost" data-v7="view" data-view="list">Xem sản phẩm</button></section>`;
+ if(V7s.view==='checkout')return `<button type="button" class="btn btn-text btn-sm" data-v7="view" data-view="cart">← Quay lại giỏ</button><section class="card v7-check"><h3>Thông tin giao hàng</h3><form id="v7-order"><label>Họ tên<input class="input" name="name" required maxlength="120" autocomplete="name" value="${esc(state.mode==='demo'?'':state.profile?.display_name||'')}"></label><label>Số điện thoại<input class="input" name="phone" required minlength="6" maxlength="30" inputmode="tel" autocomplete="tel"></label><label>Địa chỉ giao hàng<textarea class="input" name="address" required minlength="3" maxlength="400" rows="2" autocomplete="street-address"></textarea></label><label>Ghi chú<input class="input" name="note" maxlength="600"></label>${V7cfg.bankAccount?`<div class="v7-seg"><label><input type="radio" name="payment" value="cod" checked><span>Trả khi nhận</span></label><label><input type="radio" name="payment" value="bank"><span>Chuyển khoản</span></label></div>${v7bank()}`:'<p class="form-note">Trả tiền khi nhận hàng.</p>'}${v7totals()}<button class="btn btn-primary full" type="submit">Xác nhận đặt hàng</button></form></section>`;
+ return `${back}<section class="card v7-cart">${ls.map(l=>`<div class="v7-line">${v7media(l.p.image_url,l.p.name)}<div><b>${esc(l.p.name)}</b><small>${v7money(v7price(l.p))}</small></div>${v7qty(l)}</div>`).join('')}${v7totals()}<button type="button" class="btn btn-primary full" data-v7="view" data-view="checkout">Đặt hàng</button></section>`}
+function v7shopPage(){v7load();const c=v7count(),btn=V7s.view==='list'?`<button type="button" class="btn btn-ghost btn-sm v7-cartbtn" data-v7="view" data-view="cart">${I('bag','sm')} Giỏ hàng${c?` <b>${c}</b>`:''}</button>`:'';
+ return `${pageHeader('Cửa hàng','Đồ tập và dinh dưỡng.',btn)}${V7s.status!=='ok'?v7wait():V7s.view==='list'?v7shopList():v7cart()}`}
+
+// ---------- PT và phòng tập ----------
+function v7connectPage(){v7load();const min=Number(V7cfg.ptMinYears)||0,k=V7s.kind,pt=k==='pt',kinds=[['gymer','Tôi tìm PT'],['pt','Tôi là PT'],['gym','Phòng tập']];
+ const link=(u,t)=>v7url(u)?`<a class="btn btn-ghost btn-sm" href="${esc(v7url(u))}" target="_blank" rel="noopener">${t}</a>`:'';
+ const pts=V7s.trainers.length?`<h4 class="v6-subhead">Huấn luyện viên</h4><div class="v7-grid">${V7s.trainers.map(t=>`<article class="card v7-prod">${v7url(t.image_url)?v7media(t.image_url,t.name):''}<h3>${esc(t.name)}</h3><p class="small">${esc(t.specialty||'')}</p><p class="muted small">${[t.experience_years?`${t.experience_years} năm kinh nghiệm`:'',(V7s.gyms.find(g=>g.id===t.gym_id)||{}).name].filter(Boolean).map(esc).join(' · ')}</p>${t.bio?`<p class="muted small">${esc(t.bio)}</p>`:''}${link(t.contact_url,'Liên hệ')||`<button type="button" class="btn btn-ghost btn-sm" data-v7="pt" data-name="${esc(t.name)}">Đăng ký tập</button>`}</article>`).join('')}</div>`:'';
+ const gyms=V7s.gyms.length?`<h4 class="v6-subhead">Phòng tập liên kết</h4><input class="input v7-gymq" type="search" placeholder="Tìm theo khu vực, tên phòng tập" aria-label="Tìm phòng tập" data-v7-gymq><div class="v7-grid">${V7s.gyms.map(g=>`<article class="card v7-prod" data-v7-gym="${esc(v53norm([g.name,g.area,g.address].join(' ')))}">${v7url(g.image_url)?v7media(g.image_url,g.name):''}<h3>${esc(g.name)}</h3><p class="muted small">${[g.address,g.area].filter(Boolean).map(esc).join(', ')}</p>${g.perks?`<p class="small">${esc(g.perks)}</p>`:''}${g.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(g.phone.replace(/\s/g,''))}">Gọi ${esc(g.phone)}</a>`:''}${link(g.map_url,'Chỉ đường')}</article>`).join('')}</div>`:'';
+ const f=(l,a)=>`<label>${l}<input class="input" ${a}></label>`;
+ return `${pageHeader('PT và phòng tập','Để lại thông tin, VitalFit sẽ liên hệ lại.')}${pts}${gyms}<section class="card v7-check"><div class="v7-chips">${kinds.map(([v,l])=>`<button type="button" class="${v===k?'on':''}" data-v7="kind" data-kind="${v}">${l}</button>`).join('')}</div><form id="v7-join">${f(k==='gym'?'Tên phòng tập':'Họ tên','name="name" required maxlength="120"')}${f('Số điện thoại hoặc Zalo','name="phone" required minlength="6" maxlength="30" inputmode="tel"')}${f('Khu vực','name="area" maxlength="120" placeholder="VD: Quận 7, TP.HCM"')}${pt?`<p class="form-note">Tiêu chuẩn: ${min?`từ ${min} năm kinh nghiệm`:'không yêu cầu số năm'}${V7cfg.ptRequireCertificate?', có chứng chỉ huấn luyện':''}.</p>${f('Chuyên môn','name="specialty" maxlength="120" placeholder="VD: Tăng cơ, giảm mỡ"')}${f('Số năm kinh nghiệm',`name="experience_years" type="number" min="0" max="60" ${min?'required':''}`)}${f('Chứng chỉ',`name="certificate" maxlength="300" ${V7cfg.ptRequireCertificate?'required':''}`)}${f('Link liên hệ','name="contact_url" type="url" maxlength="300" placeholder="https://"')}`:''}<label>Lời nhắn<textarea class="input" name="message" maxlength="1000" rows="3">${esc(V7s.msg||'')}</textarea></label><button class="btn btn-primary full" type="submit">Gửi</button></form></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v7]');if(!b)return;const a=b.dataset.v7,id=b.dataset.id,p=V7s.products.find(x=>x.id===id),line=V7s.cart.find(c=>c.id===id);
+ if(a==='add'&&p){if(!line)V7s.cart.push({id,qty:1});v7saveCart();render();toast(`Đã thêm ${p.name} vào giỏ.`)}
+ else if(a==='qty'&&p&&line){const q=line.qty+Number(b.dataset.d);if(q>v7max(p)){toast(`Chỉ còn ${v7max(p)} sản phẩm.`,true);return}line.qty=q;if(q<1)V7s.cart=V7s.cart.filter(c=>c!==line);v7saveCart();render()}
+ else if(a==='cat'){V7s.cat=b.dataset.cat;render()}
+ else if(a==='view'){V7s.view=b.dataset.view;render();window.scrollTo(0,0)}
+ else if(a==='kind'){V7s.kind=b.dataset.kind;V7s.msg='';render()}
+ else if(a==='pt'){V7s.kind='gymer';V7s.msg=`Mình muốn đăng ký tập với PT ${b.dataset.name}.`;render();document.getElementById('v7-join')?.scrollIntoView({block:'center'})}
+ else if(a==='reload'){V7s.status='idle';render()}
+ else if(a==='guest'){V7.guest=b.dataset.page||null;V7s.view='list';render();window.scrollTo(0,0)}
+ else if(a==='auth'){V7.guest=null;V7.intro=false;state.authTab=b.dataset.tab;render();window.scrollTo(0,0)}
+ else if(a==='intro'){V7.guest=null;V7.intro=true;state.authTab='login';render();window.scrollTo(0,0)}});
+document.addEventListener('submit',async e=>{const f=e.target;if(!['v7-order','v7-join'].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();const d=values(f),btn=f.querySelector('[type=submit]');
+ if(state.mode==='demo'){toast('Đang ở chế độ demo nên không gửi đi.',true);return}busyOn(btn,true);
+ try{if(f.id==='v7-order'){const r=await request(`${BASE}/rest/v1/rpc/place_shop_order`,'POST',{p_name:d.name.trim(),p_phone:d.phone.trim(),p_address:d.address.trim(),p_note:d.note||'',p_payment:d.payment||'cod',p_items:V7s.cart.map(c=>({id:c.id,qty:c.qty}))},PUBLIC_KEY);
+   V7s.order={code:r.code,total:r.total+(Number(V7cfg.shippingFee)||0),payment:d.payment||'cod'};V7s.cart=[];v7saveCart();V7s.view='done';V7s.status='idle';render();window.scrollTo(0,0)}
+  else{const t=v=>(v||'').trim()||null,row={kind:V7s.kind,name:d.name.trim(),phone:d.phone.trim(),area:t(d.area),message:t(d.message)};if(V7s.kind==='pt')Object.assign(row,{specialty:t(d.specialty),experience_years:n(d.experience_years),certificate:t(d.certificate),contact_url:t(d.contact_url)});
+   await request(`${BASE}/rest/v1/partner_requests`,'POST',row,PUBLIC_KEY,'return=minimal');V7s.msg='';render();toast('Đã gửi. VitalFit sẽ liên hệ với bạn sớm.')}}
+ catch(err){toast(errMsg(err),true);busyOn(btn,false)}},true);
+
+document.addEventListener('input',e=>{if(!e.target.matches?.('[data-v7-gymq]'))return;const q=v53norm(e.target.value.trim());document.querySelectorAll('[data-v7-gym]').forEach(x=>x.hidden=!x.dataset.v7Gym.includes(q))});
+
+// ---------- Khung trang: 4 tab, ảnh đại diện mở Tài khoản, bỏ dải bpm trang trí ----------
+const _v7getPage=getPage;
+getPage=function(){return state.page==='shop'?v7shopPage():state.page==='connect'?v7connectPage():_v7getPage()};
+const v7badge=()=>v7count()?`<i class="v7-badge">${v7count()}</i>`:'';
+const _v7layout=pageLayout;
+pageLayout=function(){return v6dom(_v7layout(),r=>{
+ r.querySelectorAll('.v43-pulse').forEach(x=>{if(state.page==='workouts')x.querySelector('span')?.remove();else x.remove()});
+ const nm=(state.profile?.display_name||'V').trim(),bn=r.querySelector('.bottom-nav');
+ if(bn)bn.innerHTML=V7tabs.map(([k,l,ic])=>`<button data-nav="${k}" class="${k===state.page?'active':''}" ${k===state.page?'aria-current="page"':''}>${I(ic)}<span>${l}</span>${k==='shop'?v7badge():''}</button>`).join('');
+ const brand=r.querySelector('.mobile-brand');brand?.parentElement.insertAdjacentHTML('beforeend',`<button type="button" class="v7-ava ${state.page==='profile'?'on':''}" data-nav="profile" aria-label="Tài khoản">${esc(nm.charAt(0).toUpperCase())}</button>`);
+ const su=r.querySelector('.side-user > div:nth-child(2)');if(su){su.dataset.nav='profile';su.style.cursor='pointer'}
+ r.querySelector('.sidebar nav [data-v48-install]')?.insertAdjacentHTML('beforebegin',`<button class="nav-item ${state.page==='connect'?'active':''}" data-nav="connect">${I('users')}<span>PT và phòng tập</span></button><button class="nav-item ${state.page==='profile'?'active':''}" data-nav="profile">${I('user')}<span>Tài khoản</span></button>`)})};
+
+// ---------- Chưa đăng nhập: một màn hình giới thiệu, xem cửa hàng không cần tài khoản ----------
+function v7introPage(){return `<div class="v7-pub"><header class="v7-pubtop"><div class="brand"><span class="brand-mark">${I('activity')}</span><span>VITAL<span class="brand-strong">FIT</span></span></div><button type="button" class="btn btn-text btn-sm" data-v7="auth" data-tab="login">Đăng nhập</button></header><main class="v7-hero"><h1>Tập đúng.<br><em>Sống khỏe.</em></h1><p>Giáo án theo mục tiêu, nhật ký ăn uống món Việt và số đo cơ thể. Miễn phí.</p><div class="v7-cta"><button type="button" class="btn btn-primary" data-v7="auth" data-tab="signup">Tạo tài khoản miễn phí</button><button type="button" class="btn btn-ghost" data-v7="auth" data-tab="login">Tôi đã có tài khoản</button></div><ul class="v7-feats"><li>${I('dumbbell','sm')} Dẫn từng bài, từng hiệp, tự đếm giờ nghỉ</li><li>${I('meal','sm')} Chạm món đã ăn để cộng calo và đạm</li><li>${I('trending','sm')} Mốc số đo cho từng tháng</li></ul><nav class="v7-pubnav"><button type="button" data-v7="guest" data-page="shop">${I('bag','sm')} Cửa hàng</button><button type="button" data-v7="guest" data-page="connect">${I('users','sm')} PT và phòng tập</button></nav></main>${V52legal}<p class="v7-down" aria-hidden="true">Cuộn xuống để xem thêm ${I('chevronDown','sm')}</p></div>${v42story().replace('Nhịp của bạn lúc này:','Nhịp cuộn của bạn:').replace('data-v42-top','data-v7="auth" data-tab="signup"').replace('Đăng nhập hoặc tạo tài khoản','Tạo tài khoản miễn phí')}`}
+function v7guestPage(){return `<div class="v7-pub v7-guest"><header class="v7-pubtop"><button type="button" class="btn btn-text btn-sm" data-v7="intro">← VitalFit</button><button type="button" class="btn btn-ghost btn-sm" data-v7="auth" data-tab="login">Đăng nhập</button></header>${V7.guest==='connect'?v7connectPage():v7shopPage()}</div>`}
+const _v7auth=renderAuth;
+renderAuth=function(){if(V7.guest)return v7guestPage();if(V7.intro&&state.authTab==='login')return v7introPage();
+ return v6dom(_v7auth(),r=>{r.querySelectorAll('.sc-story,.v42-hero-bpm').forEach(x=>x.remove());if(!r.querySelector('.v52-legal'))r.querySelector('.auth-card')?.insertAdjacentHTML('beforeend',V52legal);
+  r.querySelector('.auth-card')?.insertAdjacentHTML('afterbegin','<button type="button" class="btn btn-text btn-sm v7-back" data-v7="intro">← Giới thiệu VitalFit</button>')})};
+const _v7render=render;
+render=function(){
+ if(state.user){V7.guest=null;if(state.mode==='live'){try{localStorage.setItem('vitalfit-seen','1')}catch(e){}V7.intro=false}
+  if(state.page==='dashboard'||state.page==='wellness'){state.page='workouts';V3.day=today();const s=v51load();state.programDay=s&&s.phase!=='done'?s.pd:v4nextDay()}}
+ _v7render();
+ const t=state.user?{workouts:'Hôm nay',nutrition:'Ăn uống',progress:'Cơ thể',shop:'Cửa hàng',connect:'PT và phòng tập',profile:'Tài khoản',coach:'Huấn luyện viên'}[state.page]:V7.guest==='shop'?'Cửa hàng':V7.guest==='connect'?'PT và phòng tập':'Tập đúng, sống khỏe';document.title=`${t} · VitalFit`};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(!t)return;if(t.dataset.nav==='shop')V7s.view='list';if(t.dataset.nav==='workouts'){const s=v51load();if(s&&s.phase!=='done')state.programDay=s.pd}},true);
+// Liên kết từ trang chủ cũ: #cua-hang, #pt, #phong-tap, #cong-dong mở đúng phần tương ứng.
+const V7hash={'#cua-hang':'shop','#pt':'connect','#phong-tap':'connect','#cong-dong':'connect'}[location.hash];
+if(V7hash){V7.guest=V7hash;V7.deep=V7hash;history.replaceState(null,'',location.pathname+location.search)}
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
@@ -1506,7 +1657,7 @@ v51card=function(){const html=_v62card(),p=v51plan();if(!html||!p)return html;co
   const access=fragment.get('access_token'),refresh=fragment.get('refresh_token');
   if(access&&refresh){sessionSave({access_token:access,refresh_token:refresh,expires_at:Math.floor(Date.now()/1000)+Number(fragment.get('expires_in')||3600)});state.recovery=fragment.get('type')==='recovery';history.replaceState(null,'',location.pathname+location.search)}
  }
- if(isConfigured&&sessionRead()){const ok=await enterLive();if(ok){render();return}}
+ if(isConfigured&&sessionRead()){const ok=await enterLive();if(ok){if(V7.deep)state.page=V7.deep;render();return}}
  render();
 })().catch(err=>{console.error('VitalFit initialization failed:',err);const el=document.querySelector('#app');if(el)el.innerHTML='<div class="initial-loading" style="padding:24px;text-align:center;font-size:24px">Không thể mở VitalFit<p>Vui lòng tải lại trang. Nếu vẫn lỗi, mở F12 → Console để kiểm tra.</p><button type="button" class="btn btn-primary" id="vf-reload">Tải lại trang</button></div>';document.querySelector('#vf-reload')?.addEventListener('click',()=>location.reload());});
 })();
