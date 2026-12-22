@@ -1,4 +1,4 @@
-/* VitalFit app: trải nghiệm cuộn ở màn hình đăng nhập (skill scroll-craft).
+/* Vibuff app: trải nghiệm cuộn ở màn hình đăng nhập (skill scroll-craft).
    - VFScroll.attach(): gắn bộ máy scrollcraft vào phần giới thiệu dưới form đăng nhập.
    - VFScroll.detach(): gỡ khi người dùng đã vào app, để các trang làm việc không có hiệu ứng cuộn.
    - Dấu ấn riêng: nhịp tim (bpm) tăng khi cuộn nhanh, chậm dần khi dừng tay. */

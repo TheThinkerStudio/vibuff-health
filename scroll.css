@@ -1,4 +1,4 @@
-/* VitalFit app · màn hình đăng nhập kể chuyện bằng cú cuộn (V4.2) */
+/* Vibuff app · màn hình đăng nhập kể chuyện bằng cú cuộn (V4.2) */
 :root{--sc-canvas:#030906;--sc-surface:#08140f;--sc-ink:#f0fff6;--sc-ink-soft:#a1b9ab;--sc-accent:#36f58c;--sc-accent-ink:#04120a;--sc-font-display:Manrope,system-ui,sans-serif;--sc-font-text:'Be Vietnam Pro',system-ui,sans-serif}
 .sc-story{color:#f0fff6;overflow-x:clip}
 .sc-story h2,.sc-story h3{margin:0;font-family:Manrope,sans-serif;text-transform:none}
