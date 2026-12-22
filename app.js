@@ -626,7 +626,7 @@ Object.assign(V3ex,{
 v3video=function(title){const v=V3ex[title];if(!v)return '';const tag={gain:'hypertrophy',cut:'fat loss workout',v:'v taper wide back',health:'beginner',strength:'strength training'}[v3mode()],link='https://www.youtube.com/results?search_query='+encodeURIComponent(`${title} ${tag} form`)+'&sp=EgIYAQ%3D%3D';
  return `<section class="video-panel v3-section"><h3>${esc(title)} · VIDEO NGẮN</h3><p>${esc(v[3])}</p>${v[0]?`<iframe title="${esc(title)}" src="https://www.youtube-nocookie.com/embed/${v[0]}?end=240&rel=0" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}<a href="${link}" target="_blank" rel="noopener noreferrer">Xem video ngắn (dưới 4 phút) phù hợp mục tiêu “${esc(v3goal())}”</a></section>`};
 const _v3workouts=v3workouts;
-v3workouts=function(){let html=_v3workouts();const plan=v3plan(),at=(html=html.replace(/(<button data-program-day="(\d+)" class="[^"]*">)Buổi \d+/g,(m,p,i)=>p+esc((plan[Number(i)-1]||{}).name||'Buổi '+i)).replace(/\d+ buổi \/ tuần/,plan.length+' nhóm cơ / tuần').replace('Chọn buổi, chọn thông số','Chọn nhóm cơ, chọn thông số').replace('Hiệp × reps (Plank: giây)','Hiệp × reps'),html.indexOf('<section class="card v3-section">'));return at<0?html:html.slice(0,at)+v37safetyCard()+html.slice(at)+`<section class="card v3-section"><div class="section-head"><div><span class="tag">PROGRAM CHECK</span><h3>Độ phủ nhóm cơ trong tuần</h3></div></div>${v37coverage(plan)}</section>`};
+v3workouts=function(){let html=_v3workouts();const plan=v3plan(),at=(html=html.replace(/(<button data-program-day="(\d+)" class="[^"]*">)Buổi \d+/g,(m,p,i)=>p+esc((plan[Number(i)-1]||{}).name||'Buổi '+i)).replace(/\d+ buổi \/ tuần/,plan.length+' buổi / tuần').replace('Hiệp × reps (Plank: giây)','Hiệp × reps'),html.indexOf('<section class="card v3-section">'));return at<0?html:html.slice(0,at)+v37safetyCard()+html.slice(at)+`<section class="card v3-section"><div class="section-head"><div><span class="tag">PROGRAM CHECK</span><h3>Độ phủ nhóm cơ trong tuần</h3></div></div>${v37coverage(plan)}</section>`};
 workoutsPage=v3workouts;
 // ---- Năng lượng & protein ----
 function v37energy(){const b=v3body(),age=n(state.profile?.age_years),h=n(state.profile?.height_cm);if(!b.w||!h||!age)return '<p class="form-note">Nhập tuổi, chiều cao, cân nặng để xem mức năng lượng và protein tham khảo.</p>';
@@ -759,7 +759,15 @@ function v4targets(){const b=v3body(),age=n(state.profile?.age_years),h=n(state.
 function v4ring(value,goal,label,unit,cls,nav){const v=n(value)||0,g=n(goal),pct=g?Math.min(1,v/g):0,r=34,c=2*Math.PI*r;if(!pct)cls+=' empty';return `<button type="button" class="v4-ring ${cls}" data-nav="${nav}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="v4-ring-bg" cx="42" cy="42" r="${r}"/><circle class="v4-ring-fg" cx="42" cy="42" r="${r}" stroke-dasharray="${(c*pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><span class="v4-ring-val">${g?Math.round(pct*100)+'%':'—'}</span><strong>${label}</strong><small>${nf(v,0)}${g?' / '+nf(g,0):''} ${unit}</small></button>`}
 function v4spark(k){const pts=sorted('body_measurements','measured_on').filter(r=>n(r[k])!==null).slice(0,10).reverse();if(pts.length<2)return '';const ys=pts.map(r=>Number(r[k])),lo=Math.min(...ys),hi=Math.max(...ys),sp=hi-lo||1;return `<svg class="v4-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${ys.map((y,i)=>`${(i*120/(ys.length-1)).toFixed(1)},${(32-(y-lo)/sp*28).toFixed(1)}`).join(' ')}"/></svg>`}
 function v4sessions(rows=state.records.workout_entries){const plan=v4plan(),map=new Map();for(const r of rows){const d=String(r.logged_on).slice(0,10);if(!map.has(d))map.set(d,[]);map.get(d).push(r)}
- return [...map.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,items])=>{const pd=n((items.find(x=>n(x.program_day)!==null)||items[0]).program_day),vol=items.reduce((s,x)=>s+(n(x.weight_kg)||0)*(n(x.sets)||0)*(n(x.reps)||0),0),sets=items.reduce((s,x)=>s+(n(x.sets)||0),0),mins=items.reduce((s,x)=>s+(n(x.minutes)||0),0);return {date,items,name:pd&&plan[pd-1]?plan[pd-1].name:items.some(x=>x.note===V73note)?V73note:'Buổi tập tự do',pd,vol,sets,mins}})}
+ return [...map.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,items])=>{const pd=n((items.find(x=>n(x.program_day)!==null)||items[0]).program_day),vol=items.reduce((s,x)=>s+(n(x.weight_kg)||0)*(n(x.sets)||0)*(n(x.reps)||0),0),sets=items.reduce((s,x)=>s+(n(x.sets)||0),0),mins=items.reduce((s,x)=>s+(n(x.minutes)||0),0);return {date,items,name:v74name(items,pd?plan[pd-1]:null),pd,vol,sets,mins}})}
+// Tên buổi trong lịch sử: chỉ dùng tên trong giáo án hiện tại khi các bài đã ghi đúng là của buổi đó.
+// Buổi tập theo giáo án cũ được gọi theo nhóm cơ đã tập, vì program_day chỉ là số thứ tự.
+function v74list(g){const t=g.join(', ').toLowerCase();return t&&t[0].toUpperCase()+t.slice(1)}
+function v74name(items,day){if(items.some(x=>x.note===V73note)&&items.every(x=>x.note===V73note||n(x.program_day)===null))return V73note;
+ const done=[...new Set(items.map(x=>x.exercise).filter(v74strength))];
+ if(day){const own=new Set(day.ex.flatMap(b=>[b,alternatives[b]?.[0]])),hit=done.filter(x=>own.has(x)).length;if(hit===done.length&&(!done.length||hit*2>=day.ex.length-1))return day.name}
+ const g=v74groups(done);if(!g.length)return done.length||!items.length?'Buổi tập tự do':'Cardio';
+ return g.length>=6?'Toàn thân':v74list(g)}
 function v4prs(){const best={};for(const r of state.records.workout_entries){const w=n(r.weight_kg);if(!w)continue;const b=best[r.exercise];if(!b||w>b.w||(w===b.w&&r.logged_on<b.date))best[r.exercise]={w,date:r.logged_on,reps:n(r.reps)}}return best}
 function v4sessionCard(s,prs,withDelete){const prHits=s.items.filter(x=>{const p=prs[x.exercise];return p&&p.date===x.logged_on&&n(x.weight_kg)===p.w}).length;
  return `<details class="v4-session" ${V4.openSession===s.date?'open':''} data-v4-session="${esc(s.date)}"><summary><span class="v4-session-date"><b>${v4wd[new Date(s.date+'T00:00:00').getDay()]}</b><small>${dateNice(s.date).slice(0,5)}</small></span><span class="v4-session-main"><strong>${esc(s.name)}</strong><small>${s.items.length} bài · ${s.sets} hiệp${s.vol?' · '+nf(s.vol,0)+' kg khối lượng':''}${s.mins?' · '+nf(s.mins,0)+' phút':''}</small></span>${prHits?`<span class="v4-pr">${I('trophy','sm')} ${prHits} PR</span>`:''}${I('chevronDown','sm v4-caret')}</summary><ul>${s.items.map(x=>{const p=prs[x.exercise],isPr=p&&p.date===x.logged_on&&n(x.weight_kg)===p.w;return `<li><span>${esc(x.exercise)}${isPr?' <em class="v4-pr-dot">PR</em>':''}</span><span class="muted">${n(x.minutes)&&!n(x.sets)?nf(x.minutes,0)+' phút':n(x.minutes)&&!n(x.reps)?`${nf(x.sets,0)} hiệp · ${nf(x.minutes,0)} phút`:`${nf(x.sets,0)} × ${nf(x.reps,0)}${n(x.weight_kg)!==null?' · '+nf(x.weight_kg)+' kg':''}`}</span>${withDelete?del('workout_entries',x.id):''}</li>`}).join('')}</ul></details>`}
@@ -841,14 +849,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-nav="worko
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-v4-day]')){state.programDay=Number(e.target.value)||1;state.videoExercise=null;render()}});
 const _v41workouts=workoutsPage;
 workoutsPage=function(){let html=_v41workouts();const plan=v4plan(),k=Math.min(plan.length,Math.max(1,state.programDay)),next=v4nextDay(),day=plan[k-1];if(!day)return html;
- const pick=`<div class="v4-group-pick"><div><small>${k===next&&V3.day===today()?'Hôm nay tập':'Đang xem'}</small><strong>${esc(day.name)}</strong><span class="muted small">${day.ex.length} bài · ${day.sets} hiệp × ${day.reps} rep · ${plan.length} nhóm cơ/tuần</span></div><label class="input-group"><span class="field-label">Đổi nhóm cơ</span><select class="select" data-v4-day>${plan.map((p,i)=>`<option value="${i+1}" ${i+1===k?'selected':''}>${esc(p.name)}${i+1===next?' (hôm nay)':''}</option>`).join('')}</select></label></div>`;
+ const pick=`<div class="v4-group-pick"><div><small>${k===next&&V3.day===today()?'Hôm nay tập':'Đang xem'}</small><strong>${esc(day.name)}</strong><span class="muted small">${day.ex.length} bài · ${day.sets} hiệp × ${day.reps} rep · ${plan.length} buổi/tuần</span></div><label class="input-group"><span class="field-label">Đổi buổi</span><select class="select" data-v4-day>${plan.map((p,i)=>`<option value="${i+1}" ${i+1===k?'selected':''}>${esc(p.name)}${i+1===next?' (hôm nay)':''}</option>`).join('')}</select></label></div>`;
  return html.replace(/<div class="pill-tabs">(?:<button data-program-day[^>]*>[^<]*<\/button>)+<\/div>/,pick)};
 
 
 // ===== V4.2 · Màn hình đăng nhập kể chuyện bằng cú cuộn (skill scroll-craft) =====
 // Chỉ màn hình đăng nhập có hiệu ứng cuộn. Khi đã vào app, các trang làm việc giữ nguyên để thao tác nhanh lúc tập.
 function v42story(){
- const feats=[['dumbbell','Mỗi ngày một nhóm cơ','Giáo án tự xếp theo mục tiêu và số buổi mỗi tuần.'],['play','Video từng bài','Xem đúng động tác ngay trong buổi tập.'],['timer','Hẹn giờ nghỉ','Tích xong một hiệp là đồng hồ nghỉ tự chạy.'],['trending','Số đo & biểu đồ','Cân nặng, vòng eo, vai, đùi, bắp chân theo tuần.'],['meal','Calo & protein','Biết hôm nay còn được ăn bao nhiêu.'],['users','PT theo dõi','Cho huấn luyện viên xem tiến độ khi bạn bật chia sẻ.']];
+ const feats=[['dumbbell','Mỗi nhóm cơ 2 lần mỗi tuần','Giáo án tự xếp theo mục tiêu và số buổi mỗi tuần.'],['play','Video từng bài','Xem đúng động tác ngay trong buổi tập.'],['timer','Hẹn giờ nghỉ','Tích xong một hiệp là đồng hồ nghỉ tự chạy.'],['trending','Số đo & biểu đồ','Cân nặng, vòng eo, vai, đùi, bắp chân theo tuần.'],['meal','Calo & protein','Biết hôm nay còn được ăn bao nhiêu.'],['users','PT theo dõi','Cho huấn luyện viên xem tiến độ khi bạn bật chia sẻ.']];
  return `<div class="sc-story">
  <section class="v42-argue" data-sc-act="pin" data-sc-span="3"><div data-sc-stage class="v42-argue-stage">
   <canvas class="v42-pulse" data-pulse data-pulse-big aria-hidden="true"></canvas>
@@ -1311,9 +1319,16 @@ dashboardPage=function(){return v6dom(_v6dashboard(),r=>{
  r.querySelector('.v4-today .section-head p')?.remove()})};
 
 // ---------- 2 · Tập luyện: việc chính trước, phần phụ thu gọn ----------
-function v6coverage(){const plan=v4plan(),groups=[['Ngực',/Ngực/],['Lưng',/Lưng/],['Vai',/Vai/],['Tay',/Tay/],['Đùi & mông',/Đùi|Mông|mông/],['Bắp chân',/Bắp chân/],['Core',/Core/]];
- const rows=groups.map(g=>[g[0],plan.filter(d=>d.ex.some(t=>g[1].test((V3ex[t]||[])[1]||''))).length]),ok=rows.filter(x=>x[1]>=2).length,low=rows.filter(x=>x[1]<2).map(x=>x[0].toLowerCase());
- return `<details class="v6-note" data-v6-fold="cov" ${v6isOpen('cov')?'open':''}><summary>${I('note','sm')}<span><b>Ghi chú giáo án:</b> ${ok}/${rows.length} nhóm cơ được tập ≥ 2 buổi/tuần${low.length?` · ít: ${esc(low.slice(0,3).join(', '))}${low.length>3?'…':''}`:''}</span>${I('chevronDown','sm v6-caret')}</summary><div class="v6-cov">${rows.map(([l,c])=>`<span class="${c>=2?'ok':''}"><i style="--p:${Math.min(1,c/2)}"></i>${l} <b>${c}</b></span>`).join('')}</div><p class="form-note">WHO (2020): nhóm cơ lớn nên được tập ít nhất 2 ngày/tuần. Nhóm ít buổi thường do bạn chọn ít buổi/tuần; đổi ở Hồ sơ.</p></details>`}
+// Nhóm cơ mỗi bài tác động (theo V6ex). Đùi và bụng chỉ tính bài tập trực tiếp; vai và tay tính cả bài đẩy, kéo.
+const V74grp=[['Ngực',m=>m[0]==='chest'],['Lưng',m=>m[0]==='lats'],['Vai',m=>m.includes('delt')],['Tay trước',m=>m.includes('biceps')],['Tay sau',m=>m.includes('triceps')],['Đùi trước',m=>m[0]==='quads'],['Đùi sau & mông',m=>m[0]==='hams'||m[0]==='glutes'],['Bắp chân',m=>m[0]==='calves'],['Bụng',m=>m[0]==='abs'||m[0]==='obliques']];
+const v74strength=ex=>V3ex[ex]?.[2]!=='walk';
+function v74groups(list){const ms=list.filter(v74strength).map(v6musclesOf);return V74grp.filter(([,hit])=>ms.some(m=>m.length&&hit(m))).map(g=>g[0])}
+// Đếm theo giáo án đủ khối lượng, để ngày mệt (buổi tập được rút gọn) không làm sai ghi chú.
+function v74cover(){const days=v3plan(0).map(d=>({name:d.name,groups:v74groups(d.ex)}));return {days,rows:V74grp.map(([g])=>[g,days.filter(d=>d.groups.includes(g)).length])}}
+function v6coverage(){const {days,rows}=v74cover(),ok=rows.filter(x=>x[1]>=2).length,low=rows.filter(x=>x[1]<2).map(x=>x[0].toLowerCase()),one=days.length===1;
+ const head=one?`1 buổi/tuần, tập đủ ${rows.filter(x=>x[1]).length}/${rows.length} nhóm cơ`:low.length?`${ok}/${rows.length} nhóm cơ được tập ≥ 2 buổi/tuần · ít: ${esc(low.join(', '))}`:`cả ${rows.length} nhóm cơ được tập ≥ 2 buổi/tuần`;
+ const why=one?'Tập 1 buổi thì mỗi nhóm cơ chỉ được 1 lần. Chọn từ 2 buổi/tuần để đạt 2 lần.':low.length?'Nhóm còn ít là do bạn khai báo đau khớp nên app đã đổi sang bài khác.':days.length<=3?'Buổi nào cũng tập toàn thân, nên nghỉ ít nhất 1 ngày giữa hai buổi.':'Tập đúng thứ tự buổi để mỗi nhóm cơ có ngày nghỉ trước khi tập lại.';
+ return `<details class="v6-note" data-v6-fold="cov" ${v6isOpen('cov')?'open':''}><summary>${I('note','sm')}<span><b>Ghi chú giáo án:</b> ${head}</span>${I('chevronDown','sm v6-caret')}</summary><div class="v6-cov">${rows.map(([l,c])=>`<span class="${c>=2?'ok':''}"><i style="--p:${Math.min(1,c/2)}"></i>${esc(l)} <b>${c}</b></span>`).join('')}</div><ol class="v74-days">${days.map((d,i)=>`<li><b>Buổi ${i+1} · ${esc(d.name)}</b><small>${esc(v74list(d.groups))}</small></li>`).join('')}</ol><p class="form-note">${why} Vai và tay được tính cả khi tập bài đẩy, kéo. WHO khuyến nghị tập các nhóm cơ lớn ít nhất 2 ngày/tuần.</p></details>`}
 const _v6workouts=workoutsPage;
 workoutsPage=function(){return v6dom(_v6workouts(),r=>{
  const secs=[...r.children].filter(x=>x.tagName==='SECTION'),by=t=>secs.find(s=>s.textContent.includes(t));
@@ -1324,7 +1339,7 @@ workoutsPage=function(){return v6dom(_v6workouts(),r=>{
  cov?.remove();if(today){const t=document.createElement('template');t.innerHTML=v6coverage();today.after(t.content)}
  add(`<h4 class="v6-subhead">Tùy chọn khác</h4>`);
  const sess=v4sessions();
- if(manual){anchor?anchor.before(manual):r.append(manual);v6wrap(manual,'manual','sliders','Ghi tay, đổi nhóm cơ','Tự chọn bài, mức tạ, số hiệp và đánh dấu hoàn thành',false)}
+ if(manual){anchor?anchor.before(manual):r.append(manual);v6wrap(manual,'manual','sliders','Ghi tay, đổi buổi','Tự chọn bài, mức tạ, số hiệp và đánh dấu hoàn thành',false)}
  if(hist){anchor?anchor.before(hist):r.append(hist);v6wrap(hist,'hist','calendar','Lịch sử buổi tập',sess.length?`${sess.length} buổi · gần nhất ${v4wd[new Date(sess[0].date+'T00:00:00').getDay()]} ${dateNice(sess[0].date).slice(0,5)}`:'Chưa có buổi nào',false)}
  if(safety){anchor?anchor.before(safety):r.append(safety);v6wrap(safety,'safety','shield','An toàn trước khi tập','Khai báo một lần: bệnh tim mạch, đau vai/gối/lưng',true)}
  const safe=r.querySelector('.vf38-safe');if(safe){anchor?anchor.before(safe):r.append(safe)}
@@ -1459,31 +1474,42 @@ v6exFor=function(m){const plan=v4plan(),set=new Set();for(const d of plan)for(co
 
 // ===== V6.2 · Giáo án gọn: 2–3 bài chính + 2–3 bài bổ trợ + cardio 10–20 phút; phục hồi theo giấc ngủ và mức mệt =====
 // Bài thay thế (máy cáp) chỉ dùng khi máy bận/thiếu thiết bị, đổi tại chỗ, không cộng thêm vào số bài.
-// [bài chính theo thứ tự ưu tiên, bài bổ trợ theo thứ tự ưu tiên]. Bổ trợ xếp sao cho lịch 3 buổi vẫn có cẳng tay, lưng dưới và core.
-const V62day={
- chest:[['Incline Machine Press','Machine Chest Press','Shoulder Press Machine'],['Pec Deck Fly','Pallof Press','Machine Lateral Raise','Machine Shrug']],
- lats:[['Lat Pulldown','Seated Cable Row','Assisted Pull-up Machine'],['Straight-arm Pulldown','Cable Wrist Curl','Back Extension','Reverse Pec Deck']],
- legs:[['Hack Squat Machine','Leg Press','Seated Leg Curl'],['Standing Calf Raise','Back Extension','Leg Extension','Ab Crunch Machine']],
- arms:[['Shoulder Press Machine','Preacher Curl Machine','Triceps Pushdown'],['Machine Lateral Raise','Cable Wrist Curl','Face Pull','Machine Shrug']],
- glute:[['Hip Thrust Machine','Leg Press','Seated Leg Curl'],['Hip Abduction Machine','Back Extension','Glute Kickback Machine','Seated Calf Raise']],
- back2:[['Chest-supported Row Machine','Seated Cable Row','Assisted Pull-up Machine'],['Reverse Pec Deck','Machine Shrug','Cable Wrist Curl','Face Pull']],
- core:[['Ab Crunch Machine','Pallof Press','Cable Woodchop'],["Captain's Chair Knee Raise",'Back Extension','Tibialis Raise','Cable Woodchop']],
- vchest:[['Incline Machine Press','Shoulder Press Machine','Machine Lateral Raise'],['Pec Deck Fly','Cable Woodchop','Triceps Pushdown','Machine Shrug']],
- vlats:[['Lat Pulldown','Assisted Pull-up Machine','Straight-arm Pulldown'],['Reverse Pec Deck','Cable Wrist Curl','Back Extension','Face Pull']],
- upper:[['Machine Chest Press','Lat Pulldown','Shoulder Press Machine'],['Seated Cable Row','Cable Wrist Curl','Machine Lateral Raise','Triceps Pushdown']],
- f1:[['Machine Chest Press','Lat Pulldown','Shoulder Press Machine'],['Seated Cable Row','Cable Wrist Curl','Machine Lateral Raise','Triceps Pushdown']],
- f2:[['Leg Press','Hip Thrust Machine','Seated Leg Curl'],['Standing Calf Raise','Back Extension','Ab Crunch Machine','Hack Squat Machine']],
- full:[['Machine Chest Press','Lat Pulldown','Leg Press'],['Back Extension','Ab Crunch Machine','Cable Wrist Curl']]};
+// V7.4: mỗi nhóm cơ được tập ≥ 2 buổi/tuần (lịch từ 2 buổi trở lên). Tên buổi, rồi các bài theo thứ tự ưu tiên:
+// người mới lấy 5 bài đầu, người đã quen lấy 6 bài, các bài sau là dự phòng khi phải đổi vì đau khớp.
+// Sửa danh sách thì kiểm tra lại v74cover ở mọi số buổi, mục tiêu, trình độ và khai báo đau.
+const V74day={
+ full:['Toàn thân',['Leg Press','Machine Chest Press','Lat Pulldown','Seated Leg Curl','Standing Calf Raise','Ab Crunch Machine','Hip Abduction Machine']],
+ fa:['Toàn thân A',['Leg Press','Machine Chest Press','Lat Pulldown','Seated Leg Curl','Standing Calf Raise','Ab Crunch Machine','Hip Abduction Machine']],
+ fb:['Toàn thân B',['Hack Squat Machine','Incline Machine Press','Seated Cable Row','Hip Thrust Machine','Seated Calf Raise','Pallof Press','Hip Abduction Machine']],
+ a:['Toàn thân A',['Leg Press','Machine Chest Press','Lat Pulldown','Seated Leg Curl','Ab Crunch Machine','Machine Lateral Raise','Hip Abduction Machine']],
+ b:['Toàn thân B',['Seated Cable Row','Shoulder Press Machine','Hip Thrust Machine','Standing Calf Raise','Preacher Curl Machine','Triceps Pushdown','Cable Wrist Curl']],
+ c:['Toàn thân C',['Hack Squat Machine','Incline Machine Press','Chest-supported Row Machine','Seated Calf Raise','Pallof Press','Back Extension','Hip Abduction Machine']],
+ l1:['Chân, mông & bụng A',['Leg Press','Seated Leg Curl','Hip Thrust Machine','Standing Calf Raise','Ab Crunch Machine','Leg Extension','Hip Abduction Machine']],
+ l2:['Chân, mông & bụng B',['Hack Squat Machine','Hip Thrust Machine','Seated Leg Curl','Seated Calf Raise','Pallof Press','Back Extension','Hip Abduction Machine']],
+ u1:['Thân trên A',['Machine Chest Press','Lat Pulldown','Shoulder Press Machine','Triceps Pushdown','Preacher Curl Machine','Machine Lateral Raise','Face Pull']],
+ u2:['Thân trên B',['Incline Machine Press','Seated Cable Row','Assisted Pull-up Machine','Machine Lateral Raise','Triceps Pushdown','Cable Wrist Curl','Preacher Curl Machine']],
+ push:['Ngực, vai & tay sau A',['Machine Chest Press','Shoulder Press Machine','Incline Machine Press','Triceps Pushdown','Machine Lateral Raise','Pec Deck Fly']],
+ pull:['Lưng & tay trước A',['Lat Pulldown','Seated Cable Row','Assisted Pull-up Machine','Preacher Curl Machine','Reverse Pec Deck','Cable Wrist Curl']],
+ push2:['Ngực, vai & tay sau B',['Incline Machine Press','Machine Chest Press','Shoulder Press Machine','Machine Lateral Raise','Triceps Pushdown','Pec Deck Fly']],
+ pull2:['Lưng & tay trước B',['Chest-supported Row Machine','Lat Pulldown','Straight-arm Pulldown','Reverse Pec Deck','Preacher Curl Machine','Machine Shrug','Cable Wrist Curl']]};
+// V-Taper: vai và lưng xô được ưu tiên, số lần tập mỗi nhóm cơ vẫn như trên.
+const V74v={
+ b:['Toàn thân B',['Shoulder Press Machine','Assisted Pull-up Machine','Hip Thrust Machine','Standing Calf Raise','Machine Lateral Raise','Preacher Curl Machine','Triceps Pushdown']],
+ u1:['Thân trên A',['Shoulder Press Machine','Lat Pulldown','Incline Machine Press','Machine Lateral Raise','Straight-arm Pulldown','Triceps Pushdown','Preacher Curl Machine']],
+ push:['Vai, ngực & tay sau A',['Shoulder Press Machine','Incline Machine Press','Machine Lateral Raise','Triceps Pushdown','Pec Deck Fly','Machine Chest Press']],
+ push2:['Vai, ngực & tay sau B',['Incline Machine Press','Shoulder Press Machine','Machine Lateral Raise','Pec Deck Fly','Triceps Pushdown','Machine Chest Press']]};
+// 4 buổi bắt đầu bằng chân để người đang theo lịch cũ (buổi 2 là lưng) ít bị trùng nhóm cơ hai ngày liền khi đổi lịch.
+const V74week={1:['full'],2:['fa','fb'],3:['a','b','c'],4:['l1','u1','l2','u2'],5:['push','pull','l1','u2','l2'],6:['push','pull','l1','push2','pull2','l2']};
 // ---- Phục hồi hôm nay: lưu trên thiết bị, chỉ áp cho ngày đã chọn ----
 const V62sleep=[['ok','Ngủ ≥ 7 giờ'],['mid','6–7 giờ'],['low','Dưới 6 giờ']],V62tired=[['fresh','Khỏe'],['some','Hơi mệt / đau cơ'],['very','Rất mệt']];
 function v62key(){return 'vitalfit-v62-ready-'+(state.user?.id||'x')}
 function v62ready(){try{const r=JSON.parse(localStorage.getItem(v62key())||'null');return r&&r.date===today()?r:null}catch(e){return null}}
 function v62level(r=v62ready()){if(!r)return 0;const s=(r.sleep==='low'?2:r.sleep==='mid'?1:0)+(r.tired==='very'?2:r.tired==='some'?1:0);return s>=3?2:s>=1?1:0}
-v3plan=function(){const mode=v3mode(),b=v3body(),begin=state.profile?.training_level!=='experienced',days=trainingDays(),cl=v37needsClearance(),low=begin||cl||b.bmi===null||b.bmi>=30||b.bmi<18.5,fat=mode==='cut'||mode==='v',lv=v62level();
- const keys=days===1?['full']:days===2?['f1','f2']:V39order[mode].slice(0,days),bad=new Set(v37prefs().avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[]));
+v3plan=function(lv=v62level()){const mode=v3mode(),b=v3body(),begin=state.profile?.training_level!=='experienced',days=trainingDays(),cl=v37needsClearance(),low=begin||cl||b.bmi===null||b.bmi>=30||b.bmi<18.5,fat=mode==='cut'||mode==='v';
+ const keys=V74week[days],bad=new Set(v37prefs().avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[]));
  const fix=list=>{const out=[];for(const t of list){const r=bad.has(t)?V37swap[t]:t;if(r&&!out.includes(r))out.push(r)}return out};
- return keys.map((k,i)=>{const g=V39grp[k]||V39grp.full,name=g[0],[M,A]=V62day[k]||[g[1].slice(0,3),g[1].slice(3)];let nm=low?2:3,na=low?2:3;if(lv===1)na=Math.max(1,na-1);if(lv===2){nm=2;na=1}
-  const main=fix(M).slice(0,nm),acc=fix(A).filter(t=>!main.includes(t)).slice(0,na);
+ return keys.map((k,i)=>{const [name,list]=(mode==='v'&&V74v[k])||V74day[k];let nm=low&&days>2?2:3,na=3;if(lv===1)na=Math.max(1,na-1);if(lv===2){nm=2;na=1}
+  const all=fix(list),main=all.slice(0,nm),acc=all.slice(nm,nm+na);
   let cardioMin=cl?10:mode==='cut'||mode==='v'?(low?15:20):mode==='health'?15:10;if(lv===2)cardioMin=10;else if(lv===1)cardioMin=Math.max(10,cardioMin-5);
   const cardio=b.bmi>=30?'Stationary Bike':V38cardio[(fat?i+1:i%2)%V38cardio.length];
   let sets=cl||low?2:mode==='strength'?4:3;if(lv===1)sets=Math.max(2,sets-1);if(lv===2)sets=2;
