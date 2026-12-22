@@ -688,3 +688,23 @@ body,button,input,select,textarea,.btn{font-family:'Be Vietnam Pro',system-ui,-a
 @keyframes v71pop{0%{transform:scale(.6)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
 @keyframes v71drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes v71in{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+
+/* V7.2 · Cùng phòng tập */
+.v72-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px;border-bottom:1px solid var(--v6-line)}
+.v72-tabs button{min-height:46px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:600 15px/1.2 'Be Vietnam Pro',sans-serif;cursor:pointer}.v72-tabs .on{color:var(--ink);border-color:var(--v6-acc)}
+.v72-tabs i{display:inline-block;min-width:19px;padding:0 5px;border-radius:99px;background:var(--v6-acc);color:#04120a;font:800 12px/19px Manrope,sans-serif}
+.v72-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:14px}.v72-bar .v7-chips{margin:0}.v72-bar>span .icon{color:var(--v6-acc)}
+.v72-mapcard{padding:0!important;overflow:hidden}.v72-map{display:block;width:100%;max-height:440px;background:#0a1a12}
+.v72-map .road{fill:none;stroke:#183626;stroke-width:1.5}.v72-map .river{fill:none;stroke:#12394a;stroke-linecap:round}
+.v72-map .ring{fill:none;stroke:#36f58c;stroke-opacity:.35;stroke-dasharray:3 5}.v72-map .halo{fill:#7de3ff;opacity:.22}.v72-map .me{fill:#7de3ff;stroke:#04120a;stroke-width:2}
+.v72-pin{cursor:pointer;outline:0}.v72-pin .hit{fill:transparent;stroke:none}.v72-pin rect,.v72-pin path{fill:#0d2a1b;stroke:#36f58c}.v72-pin path{fill:#36f58c}.v72-pin text{fill:#eafff2;font:700 12px 'Be Vietnam Pro',sans-serif;text-anchor:middle}
+.v72-pin.on rect:not(.hit){fill:#36f58c}.v72-pin.on text{fill:#04120a}.v72-pin:focus-visible rect:not(.hit){stroke:#fff;stroke-width:2}
+.v72-sel{display:grid;gap:6px;padding:16px;margin:0}.v72-sel h3{font-size:18px}.v72-sel b,.v72-km{color:var(--v6-acc)}.v72-sel .btn-primary{margin-top:6px}.v72-km{flex:none;font-style:normal;font-weight:700;font-size:14px}
+.v72-mecard{display:grid;gap:10px}.v72-mecard>p .icon{color:var(--v6-acc)}.v72-show{border-top:1px solid var(--v6-line)!important}
+.v72-sw{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:#2a4637;transition:background-color .15s}.v72-sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#eafff2;transition:transform .15s}.v72-sw.on{background:var(--v6-acc)}.v72-sw.on:after{transform:translateX(18px);background:#04120a}
+.v72-set{display:grid;gap:7px;font-size:14px;font-weight:600}.v72-set .v7-chips{margin:0}
+.v72-person{display:grid;grid-template-columns:46px minmax(0,1fr);gap:13px;margin-bottom:10px}.v72-person h3{font-size:17px}.v72-person p{margin:3px 0 0}
+.v72-ava{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#123322;color:#eafff2;font:800 18px/1 Manrope,'Be Vietnam Pro',sans-serif}.v72-ava.pt{background:var(--v6-acc);color:#04120a}
+.v72-why{font-size:13px;font-weight:600;color:var(--v6-acc)}.v72-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.v72-ok{font-size:14px}.v72-ok .icon{color:var(--v6-acc)}.v72-person .v72-ok{margin-top:10px}.v72-sim{margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.v72-sw,.v72-sw:after{transition:none}}
+.v72-h{margin:20px 2px 10px!important}
