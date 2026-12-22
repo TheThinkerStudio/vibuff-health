@@ -689,3 +689,6 @@ body,button,input,select,textarea,.btn{font-family:'Be Vietnam Pro',system-ui,-a
 @keyframes v71drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes v71in{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
 .v71-copy{min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:500 14px/1.4 "Be Vietnam Pro",sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer}.v71-copy b{color:var(--v6-acc);margin-left:6px}
+.v7-chips~.v6-subhead{margin:18px 0 8px}
+.v7-price b small{font-size:12px;font-weight:500;color:var(--muted)}
+.v7-prod:has(a[rel^="sponsored"]) .v7-img{aspect-ratio:1}
