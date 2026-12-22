@@ -704,3 +704,5 @@ body,button,input,select,textarea,.btn{font-family:'Be Vietnam Pro',system-ui,-a
 .v73-time>div{height:6px;border-radius:9px;background:#163323;overflow:hidden;margin-top:10px}.v73-time i{display:block;height:100%;background:#36f58c;transition:width .5s linear}.v73-time.off{opacity:.5}
 .v73-foot{grid-template-columns:64px 1fr 64px}.v73-foot .btn-ghost{min-height:56px;padding:0;border-radius:16px}.v73-foot [data-v73="prev"] svg{transform:scaleX(-1)}
 .v51-body .v51-chip+.v51-chip{margin-left:6px}.v51-stats.v73-3{grid-template-columns:repeat(3,1fr)}
+.v73-pick .v51-preview .v73-fold{background:none;border:0}.v73-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--v6-acc)}.v73-fold summary::-webkit-details-marker{display:none}
+.v73-fold summary small{display:flex;align-items:center;gap:6px;font-weight:500}.v73-fold details[open] summary svg{transform:rotate(180deg)}
