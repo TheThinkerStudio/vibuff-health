@@ -1686,7 +1686,14 @@ const _v71progress=progressPage;
 progressPage=function(){return v6dom(_v71progress(),r=>{r.querySelector('[data-v6-fold="measure"]')?.classList.add('v71-lazy');if(v4setupDone())r.querySelector('[data-v6-fold="setup"]')?.classList.add('v71-lazy')})};
 
 // ---------- Cửa hàng: nhận hợp tác affiliate ----------
-function v71affiliate(){return `<section class="card v71-aff"><h3>VitalFit nhận hợp tác affiliate</h3><p class="muted">Bạn có đồ tập, thực phẩm bổ sung hoặc dịch vụ cho người tập? Gửi thông tin để được giới thiệu tại đây.</p><button type="button" class="btn btn-ghost" data-v71-aff>Gửi đề nghị hợp tác</button></section>`}
+// Bấm một lần là mở thư soạn sẵn: điện thoại mở app mail (Gmail nếu là app mặc định), máy tính mở Gmail trên web vì mailto thường không phản hồi.
+// Địa chỉ lấy từ contactEmail trong /vitalfit/shop-config.js. Chưa có địa chỉ thì vẫn dùng form liên hệ.
+const V71mail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(V7cfg.contactEmail||'').trim())?String(V7cfg.contactEmail).trim():'';
+function v71mailHref(){const q=encodeURIComponent,su=q('Đề nghị hợp tác affiliate với VitalFit'),body=q('Chào VitalFit,\n\nTên nhãn hàng / shop:\nSản phẩm hoặc dịch vụ:\nLink sản phẩm:\nMức hoa hồng:\nSố điện thoại / Zalo:\n');
+ return v48os()==='desktop'?`https://mail.google.com/mail/?view=cm&fs=1&to=${q(V71mail)}&su=${su}&body=${body}`:`mailto:${V71mail}?subject=${su}&body=${body}`}
+function v71affiliate(){return `<section class="card v71-aff"><h3>VitalFit nhận hợp tác affiliate</h3><p class="muted">Bạn có đồ tập, thực phẩm bổ sung hoặc dịch vụ cho người tập? Gửi thông tin để được giới thiệu tại đây.</p>${V71mail?`<a class="btn btn-primary" href="${esc(v71mailHref())}" ${v48os()==='desktop'?'target="_blank" rel="noopener"':''}>${I('mail','sm')} Gửi email hợp tác</a><button type="button" class="v71-copy" data-v71-copy>${esc(V71mail)} <b>Sao chép</b></button>`:'<button type="button" class="btn btn-ghost" data-v71-aff>Gửi đề nghị hợp tác</button>'}</section>`}
+icons.mail='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>';
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-v71-copy]'))return;try{await navigator.clipboard.writeText(V71mail);toast('Đã sao chép địa chỉ email.')}catch(err){toast(V71mail)}});
 const _v71shop=v7shopPage;
 v7shopPage=function(){const h=_v71shop();return V7s.view==='list'&&V7s.status!=='loading'?h+v71affiliate():h};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-v71-aff]'))return;V7s.kind='gymer';V7s.msg='[Hợp tác affiliate] Nhãn hàng / sản phẩm: ';if(state.user)state.page='connect';else V7.guest='connect';render();window.scrollTo(0,0);
