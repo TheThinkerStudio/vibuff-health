@@ -759,10 +759,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .v75-info h3{font:600 14px/1.4 'Be Vietnam Pro',sans-serif!important;letter-spacing:0;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .v75-info p{font-size:12px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .v75-price{font-size:12px;color:var(--muted)}.v75-price b{font-size:16px;color:var(--ink)}
-.v75-buy{display:flex;align-items:center;gap:2px;margin-top:auto;font-size:12.5px;white-space:nowrap;font-weight:600;color:var(--v6-acc)}
+.v75-buy{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:0 6px;background:#d63a14;color:#fff;font-size:13.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.v75-prod.aff .v75-info{justify-content:space-between;padding-bottom:10px}.v75-prod.aff .v75-price b{font-size:20px;letter-spacing:-.02em;color:#ff9a76}
 .v75-info .btn,.v75-info .v7-qty{margin-top:auto}.v75-info .btn{width:100%;padding:0 8px;font-size:14px}
-@media(max-width:374px){.v75-buy .icon{display:none}.v75-buy{font-size:12px}.v75-info{padding:10px}}
+@media(max-width:374px){.v75-buy .icon{display:none}.v75-buy{font-size:13px}.v75-info{padding:10px}}
 @media(max-width:860px){.v75-grid.peek>:nth-child(n+5){display:none}}
 @media(min-width:861px){.v75-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.v75-cats{grid-template-columns:repeat(6,1fr)}.v75-head .few{display:none}}
-@media(hover:hover){.v75-prod:hover,.v75-cats button:not(.on):hover{border-color:#3d6451!important}}
+@media(hover:hover){.aff:hover .v75-buy{background:#ba2f0e}.v75-prod:hover,.v75-cats button:not(.on):hover{border-color:#3d6451!important}}
 @media(prefers-reduced-motion:no-preference){.v75-prod,.v75-cats button{transition:transform .14s ease-out,border-color .15s}a.v75-prod:active,.v75-cats button:active{transform:scale(.97)}}
+/* Nút Shopee: một vệt sáng lướt qua khi mở cửa hàng, chỉ một lần để không rối mắt. */
+@media(prefers-reduced-motion:no-preference){.v75-buy::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-100%);animation:v75shine .9s .7s ease-out 1}}
+@keyframes v75shine{to{transform:translateX(100%)}}

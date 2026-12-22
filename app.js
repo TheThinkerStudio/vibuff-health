@@ -1908,7 +1908,7 @@ Object.assign(icons,{shirt:'<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0
 const V75ico={'Phụ kiện Gym':'dumbbell','Trang phục Gym':'shirt','Shaker, bình nước':'bottle','Meal Prep':'lunch','Supplement':'pill','Giày Gym':'shoe'},V75peek=6;
 function v75prod(p){const aff=v7url(p.affiliate_url),price=v7price(p),out=!aff&&p.stock!=null&&p.stock<=0,line=V7s.cart.find(c=>c.id===p.id),host=aff?esc(v72host(aff)):'';
  const info=`${v7media(p.image_url,p.name)}<div class="v75-info"><h3>${esc(p.name)}</h3>${!aff&&p.description?`<p>${esc(p.description)}</p>`:''}`;
- if(aff)return `<a class="card v75-prod" href="${esc(aff)}" target="_blank" rel="sponsored noopener">${info}${!price||price>=V72priceMax?`<span class="v75-buy">Xem giá trên ${host} ${I('out','sm')}</span>`:`<div class="v75-price"><small>Từ</small> <b>${v7money(price)}</b></div><span class="v75-buy">Mua trên ${host} ${I('out','sm')}</span>`}</div></a>`;
+ if(aff){const hide=!price||price>=V72priceMax;return `<a class="card v75-prod aff" href="${esc(aff)}" target="_blank" rel="sponsored noopener">${info}${hide?'':`<div class="v75-price"><small>Chỉ từ</small> <b>${v7money(price)}</b></div>`}</div><span class="v75-buy">${I('bag','sm')} ${hide?'Xem giá':'Mua'} trên ${host}</span></a>`}
  return `<article class="card v75-prod">${info}<div class="v75-price"><b>${v7money(price)}</b>${price<p.price?` <s>${v7money(p.price)}</s>`:''}</div>${line&&!out?v7qty(line):`<button type="button" class="btn btn-primary" data-v7="add" data-id="${esc(p.id)}" ${out?'disabled':''}>${out?'Hết hàng':'Thêm vào giỏ'}</button>`}</div></article>`}
 const _v75shopList=v7shopList;
 v7shopList=function(){if(!V7s.products.length)return _v75shopList();
