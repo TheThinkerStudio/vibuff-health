@@ -1692,6 +1692,99 @@ v7shopPage=function(){const h=_v71shop();return V7s.view==='list'&&V7s.status!==
 document.addEventListener('click',e=>{if(!e.target.closest('[data-v71-aff]'))return;V7s.kind='gymer';V7s.msg='[Hợp tác affiliate] Nhãn hàng / sản phẩm: ';if(state.user)state.page='connect';else V7.guest='connect';render();window.scrollTo(0,0);
  const f=document.getElementById('v7-join');f?.scrollIntoView({block:'center'});f?.elements.name.focus({preventScroll:true})});
 
+// ===== V7.2 · Cùng phòng tập: gymer và PT gặp nhau qua phòng tập chung =====
+// Hiện chỉ chạy ở chế độ demo với dữ liệu mẫu. Tài khoản thật vẫn thấy trang PT và phòng tập cũ
+// cho tới khi có bảng thành viên phòng tập và lời mời trên Supabase.
+const V72me={lat:10.7295,lng:106.7215,label:'Quận 7, TP.HCM'};
+const V72gyms=[
+ {id:'g1',name:'Phòng tập Nam Sài Gòn',area:'Quận 7',lat:10.7362,lng:106.7278,open:'5:00 – 22:00'},
+ {id:'g2',name:'Phòng tập Phú Mỹ',area:'Quận 7',lat:10.7215,lng:106.7108,open:'5:30 – 22:30'},
+ {id:'g3',name:'Phòng tập Khánh Hội',area:'Quận 4',lat:10.7592,lng:106.7045,open:'5:00 – 21:30'},
+ {id:'g4',name:'Phòng tập Nhà Bè',area:'Nhà Bè',lat:10.6975,lng:106.7385,open:'6:00 – 21:00'},
+ {id:'g5',name:'Phòng tập Bến Nghé',area:'Quận 1',lat:10.7748,lng:106.7008,open:'5:00 – 23:00'},
+ {id:'g6',name:'Phòng tập Thảo Điền',area:'Thủ Đức',lat:10.8035,lng:106.7388,open:'5:30 – 22:00'}];
+const V72time={sang:'Sáng',trua:'Trưa',toi:'Tối'},V72goal={co:'Tăng cơ',mo:'Giảm mỡ',suc:'Tăng sức mạnh'},V72want={pt:'Tìm PT',ban:'Tìm bạn tập'};
+// want chỉ có ở gymer; mọi gymer trong danh sách là người đã tự bật hiển thị.
+const V72people=[
+ {id:'p1',kind:'pt',name:'Minh Khoa',gyms:['g1','g2'],times:['sang','toi'],goals:['co','suc'],years:5,contact:'Zalo 0900 000 001'},
+ {id:'p2',kind:'pt',name:'Thanh Vy',gyms:['g1'],times:['sang','trua'],goals:['mo'],years:3,contact:'Zalo 0900 000 002'},
+ {id:'p3',kind:'pt',name:'Đức Anh',gyms:['g3','g5'],times:['toi'],goals:['co','mo'],years:7,contact:'Zalo 0900 000 003'},
+ {id:'p4',kind:'pt',name:'Bảo Trân',gyms:['g6'],times:['sang'],goals:['mo'],years:4,contact:'Zalo 0900 000 004'},
+ {id:'m1',kind:'gymer',name:'Hải N.',gyms:['g1'],times:['toi'],goals:['co'],want:['pt','ban'],contact:'Zalo 0900 000 011'},
+ {id:'m2',kind:'gymer',name:'Lan P.',gyms:['g1'],times:['sang'],goals:['mo'],want:['pt'],contact:'Zalo 0900 000 012'},
+ {id:'m3',kind:'gymer',name:'Tuấn L.',gyms:['g1'],times:['toi'],goals:['suc'],want:['ban'],contact:'Zalo 0900 000 013'},
+ {id:'m4',kind:'gymer',name:'My T.',gyms:['g2'],times:['trua'],goals:['mo'],want:['pt'],contact:'Zalo 0900 000 014'},
+ {id:'m5',kind:'gymer',name:'Phúc D.',gyms:['g2'],times:['toi'],goals:['co'],want:['ban'],contact:'Zalo 0900 000 015'},
+ {id:'m6',kind:'gymer',name:'Quân V.',gyms:['g3'],times:['toi'],goals:['co'],want:['pt','ban'],contact:'Zalo 0900 000 016'},
+ {id:'m7',kind:'gymer',name:'Ngân H.',gyms:['g5'],times:['sang'],goals:['mo'],want:['pt'],contact:'Zalo 0900 000 017'}];
+// Mỗi vai có hồ sơ và lời mời riêng để xem thử được cả hai phía. inv: in = nhận được, sent = đã gửi, ok = hai bên đồng ý.
+const V72={role:'gymer',view:'map',km:5,sel:'g1',gymer:{gyms:[],show:false,times:['toi'],goals:['co'],want:['pt'],inv:{},hide:[]},pt:{gyms:[],show:true,times:['toi'],goals:['co','suc'],inv:{},hide:[]}};
+const v72mine=()=>V72[V72.role],v72max=()=>V72.role==='pt'?3:1,v72gym=id=>V72gyms.find(g=>g.id===id);
+function v72km(g){const r=Math.PI/180,a=Math.sin((g.lat-V72me.lat)*r/2)**2+Math.cos(V72me.lat*r)*Math.cos(g.lat*r)*Math.sin((g.lng-V72me.lng)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))}
+const v72dist=g=>v72km(g).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
+const v72at=(id,kind)=>V72people.filter(p=>p.kind===kind&&p.gyms.includes(id));
+const v72count=id=>`${v72at(id,'pt').length} PT · ${v72at(id,'gymer').length} gymer đang bật hiển thị`;
+const v72both=(a,b)=>a.filter(x=>b.includes(x));
+function v72why(p){const me=v72mine(),t=v72both(p.times,me.times),g=v72both(p.goals,me.goals);return {score:t.length*2+g.length,text:[t.length?`cùng buổi ${t.map(x=>V72time[x].toLowerCase()).join(', ')}`:'',g.length?`hợp mục tiêu ${g.map(x=>V72goal[x].toLowerCase()).join(', ')}`:''].filter(Boolean).join(' · ')}}
+// PT chỉ thấy gymer có chọn "Tìm PT". Gymer phải bật hiển thị thì mới thấy gymer khác.
+function v72list(kind){const me=v72mine();return V72people.filter(p=>p.kind===kind&&!me.hide.includes(p.id)&&v72both(p.gyms,me.gyms).length&&(kind==='pt'||p.want.includes(V72.role==='pt'?'pt':'ban'))).map(p=>({...p,why:v72why(p)})).sort((a,b)=>b.why.score-a.why.score)}
+const v72new=()=>Object.values(v72mine().inv).filter(x=>x==='in').length;
+
+function v72map(){const W=360,H=300,k=130/V72.km,cx=W/2,cy=H/2,kx=111.32*Math.cos(V72me.lat*Math.PI/180);
+ const pt=(e,n)=>`${(cx+e*k).toFixed(1)},${(cy-n*k).toFixed(1)}`,line=a=>'M'+a.map(p=>pt(...p)).join(' L');
+ const roads=[];for(let i=-14;i<=14;i+=2){roads.push(line([[i,-14],[i+1.5,14]]),line([[-14,i],[14,i+2]]))}
+ const river='M'+pt(16,-9)+' C'+pt(9,-6)+' '+pt(3,-3)+' '+pt(4.2,1.2)+' S'+pt(-1.5,3.6)+' '+pt(-.2,6)+' S'+pt(5,7)+' '+pt(3.5,14);
+ // Nhãn đặt phía trên điểm; nếu đè nhãn khác hoặc chấm vị trí của bạn thì thử dưới, phải, trái.
+ const used=[[cx-9,cy-9,18,18]],spots=[[-29,-32,'M-5-9 0 0 5-9Z'],[-29,8,'M-5 9 0 0 5 9Z'],[8,-12,'M9-5 0 0 9 5Z'],[-66,-12,'M-9-5 0 0-9 5Z']];
+ const pins=V72gyms.filter(g=>v72km(g)<=V72.km).sort((a,b)=>v72km(a)-v72km(b)).map(g=>{const x=cx+(g.lng-V72me.lng)*kx*k,y=cy-(g.lat-V72me.lat)*110.57*k,on=g.id===V72.sel,free=([a,b])=>x+a>2&&x+a+58<W-2&&y+b>2&&y+b+24<H-2&&!used.some(u=>x+a<u[0]+u[2]&&x+a+58>u[0]&&y+b<u[1]+u[3]&&y+b+24>u[1]),[dx,dy,tip]=spots.find(free)||spots[0];used.push([x+dx,y+dy,58,24],[x-3,y-3,6,6]);
+  return `<g class="v72-pin ${on?'on':''}" role="button" tabindex="0" data-v72="sel" data-id="${g.id}" aria-label="${esc(g.name)}, cách ${v72dist(g)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect class="hit" x="${dx-3}" y="${dy-8}" width="64" height="40"/><path d="${tip}"/><rect x="${dx}" y="${dy}" width="58" height="24" rx="12"/><text x="${dx+29}" y="${dy+16.5}">${v72dist(g)}</text></g>`}).join('');
+ return `<svg class="v72-map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Bản đồ phòng tập quanh bạn"><path class="road" d="${roads.join('')}"/><path class="river" style="stroke-width:${Math.max(7,.45*k)}" d="${river}"/><circle class="ring" cx="${cx}" cy="${cy}" r="${65}"/><circle class="ring" cx="${cx}" cy="${cy}" r="130"/><circle class="halo" cx="${cx}" cy="${cy}" r="15"/><circle class="me" cx="${cx}" cy="${cy}" r="6"/>${pins}</svg>`}
+const v72chips=(act,opts,on,label)=>`<div class="v7-chips v72-chips" role="group" aria-label="${label}">${opts.map(([v,l])=>`<button type="button" class="${on.includes(v)?'on':''}" aria-pressed="${on.includes(v)}" data-v72="${act}" data-id="${v}">${l}</button>`).join('')}</div>`;
+function v72join(g){const me=v72mine(),on=me.gyms.includes(g.id);return on?`<button type="button" class="btn btn-primary full" data-v72="view" data-id="room">Xem người cùng phòng</button><button type="button" class="btn btn-text btn-sm" data-v72="join" data-id="${g.id}">${V72.role==='pt'?'Bỏ phòng này':'Không còn tập ở đây'}</button>`:`<button type="button" class="btn btn-primary full" data-v72="join" data-id="${g.id}">${V72.role==='pt'?'Tôi dạy ở đây':'Tôi tập ở đây'}</button>`}
+function v72nearby(){const near=V72gyms.filter(g=>v72km(g)<=V72.km).sort((a,b)=>v72km(a)-v72km(b));if(!near.some(g=>g.id===V72.sel))V72.sel=near[0]?.id;const s=v72gym(V72.sel);
+ return `<div class="v72-bar"><span>${I('pin','sm')} ${V72me.label}</span>${v72chips('km',[[2,'2 km'],[5,'5 km'],[10,'10 km']],[V72.km],'Bán kính')}</div><section class="card v72-mapcard">${v72map()}${s?`<div class="v72-sel"><div class="v7-row"><h3>${esc(s.name)}</h3><b>${v72dist(s)}</b></div><p class="muted small">${s.area} · mở cửa ${s.open}</p><p class="small">${v72count(s.id)}</p>${v72join(s)}</div>`:'<p class="muted v72-sel">Chưa có phòng tập trong bán kính này.</p>'}</section>
+ <h4 class="v6-subhead v72-h">Từ gần đến xa</h4><section class="card v7-menu">${near.map(g=>`<button type="button" class="v7-item" data-v72="sel" data-id="${g.id}">${I(v72mine().gyms.includes(g.id)?'check':'pin')}<span><b>${esc(g.name)}</b><small>${v72count(g.id)}</small></span><em class="v72-km">${v72dist(g)}</em></button>`).join('')}</section><p class="form-note">Bản đồ minh họa. Khoảng cách tính theo đường thẳng.</p>`}
+
+const v72ava=p=>`<span class="v72-ava ${p.kind}" aria-hidden="true">${esc(p.name.charAt(0))}</span>`;
+function v72act(p){const s=v72mine().inv[p.id],b=(a,l,c)=>`<button type="button" class="btn ${c} btn-sm" data-v72="${a}" data-id="${p.id}">${l}</button>`;
+ return s==='ok'?`<p class="v72-ok">${I('check','sm')} Đã kết nối · <b>${esc(p.contact)}</b></p>`:s==='in'?`<div class="v72-acts">${b('yes','Đồng ý','btn-primary')}${b('no','Từ chối','btn-ghost')}</div>`:s==='sent'?`<div class="v72-acts"><span class="muted small">Đã gửi, chờ đồng ý</span>${b('undo','Thu hồi','btn-text')}</div>`:`<div class="v72-acts">${b('invite','Mời kết nối','btn-primary')}${b('hide','Ẩn','btn-text')}</div>`}
+function v72person(p){const why=v72why(p).text,gym=v72gym(v72both(p.gyms,v72mine().gyms)[0]||p.gyms[0]);
+ return `<article class="card v72-person">${v72ava(p)}<div><h3>${esc(p.name)}</h3><p class="muted small">${p.kind==='pt'?`PT · ${p.years} năm kinh nghiệm`:`Gymer · ${p.want.map(w=>V72want[w].replace('T','t')).join(', ')}`} · ${esc(gym.name)}</p><p class="small">${p.goals.map(g=>V72goal[g]).join(', ')} · tập ${p.times.map(t=>V72time[t].toLowerCase()).join(', ')}</p>${why?`<p class="v72-why">${why.charAt(0).toUpperCase()+why.slice(1)}</p>`:''}${v72act(p)}</div></article>`}
+function v72room(){const me=v72mine(),pt=V72.role==='pt';
+ if(!me.gyms.length)return `<section class="card v7-empty">${I('pin')}<h3>Chọn phòng tập của bạn</h3><p class="muted">${pt?'Chọn tối đa 3 phòng bạn đang dạy để thấy gymer ở đó cần PT.':'Chọn phòng bạn đang tập để thấy PT và bạn tập ở đó.'}</p><button type="button" class="btn btn-primary" data-v72="view" data-id="map">Mở bản đồ</button></section>`;
+ const set=(k,o,l)=>`<div class="v72-set"><span>${l}</span>${v72chips('set-'+k,Object.entries(o),me[k],l)}</div>`;
+ const sec=(t,a,none)=>`<h4 class="v6-subhead v72-h">${t}</h4>${a.length?a.map(v72person).join(''):`<section class="card v7-empty"><p class="muted">${none}</p></section>`}`;
+ const locked=`<h4 class="v6-subhead v72-h">Bạn tập cùng phòng</h4><section class="card v7-empty"><p class="muted">Bật hiển thị để thấy những gymer khác cũng đang bật.</p><button type="button" class="btn btn-ghost" data-v72="show">Bật hiển thị</button></section>`;
+ return `<section class="card v72-mecard"><p class="small">${I('pin','sm')} ${me.gyms.map(id=>esc(v72gym(id).name)).join(', ')}</p>${pt?'':`<button type="button" class="v7-item v72-show" role="switch" aria-checked="${me.show}" data-v72="show"><span><b>Hiện tôi với người cùng phòng</b><small>${me.show?'Họ thấy tên gọi, mục tiêu và buổi tập. Không thấy số điện thoại hay vị trí.':'Đang ẩn. Bạn vẫn xem và mời được PT.'}</small></span><i class="v72-sw ${me.show?'on':''}"></i></button>`}${pt?'':me.show?set('want',V72want,'Tôi muốn'):''}${set('times',V72time,pt?'Buổi dạy':'Buổi tập')}${set('goals',V72goal,pt?'Chuyên môn':'Mục tiêu')}</section>${pt?sec('Gymer đang tìm PT',v72list('gymer'),'Chưa có gymer nào ở đây bật "Tìm PT".'):sec('PT ở phòng này',v72list('pt'),'Chưa có PT nào nhận phòng này.')+(me.show?sec('Bạn tập cùng phòng',v72list('gymer'),'Chưa có gymer nào ở đây đang tìm bạn tập.'):locked)}`}
+function v72links(){const inv=v72mine().inv,of=s=>V72people.filter(p=>inv[p.id]===s),sec=(t,a,x='')=>a.length?`<h4 class="v6-subhead v72-h">${t}</h4>${x}${a.map(v72person).join('')}`:'';
+ const h=sec('Muốn kết nối với bạn',of('in'))+sec('Đã kết nối',of('ok'))+sec('Đang chờ trả lời',of('sent'),'<button type="button" class="btn btn-ghost btn-sm v72-sim" data-v72="sim">Xem thử khi họ đồng ý</button>');
+ return h||`<section class="card v7-empty">${I('users')}<h3>Chưa có lời mời</h3><p class="muted">Vào Cùng phòng và mời người hợp với bạn. Liên hệ chỉ hiện khi cả hai đồng ý.</p></section>`}
+const _v72connect=v7connectPage;
+v7connectPage=function(){const old=_v72connect();if(state.mode!=='demo')return old;const t=document.createElement('template');t.innerHTML=old;const form=t.content.querySelector('.v7-check'),c=v72new();
+ const tab=(v,l)=>`<button type="button" role="tab" aria-selected="${V72.view===v}" class="${V72.view===v?'on':''}" data-v72="view" data-id="${v}">${l}${v==='links'&&c?` <i>${c}</i>`:''}</button>`;
+ return `${pageHeader('Cùng phòng tập','Gặp PT và bạn tập ngay tại phòng của bạn.')}<p class="v7-demo">Phòng tập và người dùng mẫu, chỉ để xem trước.</p>${v72chips('role',[['gymer','Tôi là gymer'],['pt','Tôi là PT']],[V72.role],'Vai của bạn')}<div class="v72-tabs" role="tablist">${tab('map','Gần tôi')}${tab('room','Cùng phòng')}${tab('links','Lời mời')}</div>${V72.view==='map'?v72nearby():V72.view==='room'?v72room():v72links()}${v6foldHTML('v72form','users','Chưa thấy phòng của bạn?','Gửi thông tin để VitalFit thêm phòng tập hoặc PT',form?form.outerHTML:'',false)}`};
+function v72do(a,id){const me=v72mine();
+ if(a==='role'){V72.role=id;V72.view='map'}
+ else if(a==='view')V72.view=id;
+ else if(a==='km')V72.km=Number(id);
+ else if(a==='sel')V72.sel=id;
+ else if(a==='join'){if(me.gyms.includes(id))me.gyms=me.gyms.filter(x=>x!==id);
+  else{if(v72max()===1)me.gyms=[id];else if(me.gyms.length>=v72max()){toast(`Tối đa ${v72max()} phòng.`,true);return}else me.gyms.push(id);
+   // Một lời mời mẫu từ người ở phòng vừa chọn, để xem được phía nhận.
+   const from=V72.role==='pt'?v72list('gymer').at(-1):null;if(from&&!me.inv[from.id])me.inv[from.id]='in';V72.view='room';toast(`Đã chọn ${v72gym(id).name}.`)}}
+ else if(a==='show'){me.show=!me.show;if(me.show&&!me.want.includes('ban'))me.want.push('ban')}
+ else if(a.startsWith('set-')){const k=a.slice(4),v=me[k];if(!v.includes(id))v.push(id);else if(v.length>1)me[k]=v.filter(x=>x!==id);else{toast('Chọn ít nhất một mục.',true);return}}
+ else if(a==='invite'){me.inv[id]='sent';toast('Đã gửi lời mời. Liên hệ sẽ hiện khi họ đồng ý.')}
+ else if(a==='yes'){me.inv[id]='ok';toast('Đã kết nối. Hai bên thấy liên hệ của nhau.')}
+ else if(a==='undo'||a==='no')delete me.inv[id];
+ else if(a==='hide'){me.hide.push(id);toast('Đã ẩn người này.')}
+ else if(a==='sim')Object.keys(me.inv).forEach(k=>{if(me.inv[k]==='sent')me.inv[k]='ok'});
+ render();if(a==='view'||a==='role'||a==='join')window.scrollTo(0,0);else if(a==='sel')document.querySelector('.v72-mapcard')?.scrollIntoView({block:'nearest'})}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v72]');if(b)v72do(b.dataset.v72,b.dataset.id)});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('.v72-pin');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();v72do('sel',b.dataset.id)}});
+// #demo-phong mở thẳng trang này ở chế độ demo.
+window.addEventListener('load',()=>setTimeout(async()=>{if(location.hash!=='#demo-phong'||state.user)return;await startDemo();state.page='connect';render()},300));
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
