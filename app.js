@@ -7,10 +7,10 @@ const cfg = window.VITALFIT_CONFIG || {};
 const isConfigured = /^https:\/\/[^\s]+\.supabase\.co\/?$/.test((cfg.supabaseUrl || '').trim()) && (cfg.supabaseAnonKey || '').trim().length > 15;
 const BASE = (cfg.supabaseUrl || '').replace(/\/$/, '');
 const PUBLIC_KEY = cfg.supabaseAnonKey || '';
-// Email đăng nhập quay về đúng địa chỉ đang mở, nên đổi tên kho hay gắn tên miền không phải sửa lại chỗ này.
-const AUTH_REDIRECT = /^(localhost|127\.)/.test(location.hostname) ? 'https://thethinkerstudio.github.io/vibuff/' : location.origin+location.pathname.replace(/[^/]*$/,'');
-// Thư mục của trang quản lý (shop-config.js, privacy.html, ảnh sản phẩm), do index.html dò ra.
-const SITE_DIR = window.VIBUFF_SITE || '/vibuff-admin/';
+// Link trong email đăng nhập mở trang /vibuff/, trang đó chuyển tiếp vào app và giữ nguyên phần sau dấu #.
+const AUTH_REDIRECT = 'https://thethinkerstudio.github.io/vibuff/';
+// Thư mục của trang quản lý (kho vibuff): shop-config.js, privacy.html, ảnh sản phẩm.
+const SITE_DIR = '/vibuff/';
 const SESSION_KEY = 'vitalfit_session_v1';
 const DEMO_KEY = 'vitalfit_local_demo_v1';
 const TABLES = ['body_measurements','workout_entries','nutrition_entries','wellness_entries'];
@@ -1530,7 +1530,7 @@ v51card=function(){const html=_v62card(),p=v51plan();if(!html||!p)return html;co
  const t=document.createElement('template');t.innerHTML=v62readyHTML();r.querySelector('.v51-preview')?.before(t.content)})};
 
 // ===== V7 · Một link, 4 tab: Hôm nay (gồm Tập luyện) · Ăn uống · Cơ thể (gồm số đo, mục tiêu) · Cửa hàng =====
-// Trang chủ cũ (kho vibuff-admin) gộp vào đây: cửa hàng thành tab riêng, PT và phòng tập nằm trong trang Tài khoản.
+// Trang chủ cũ (kho vibuff) gộp vào đây: cửa hàng thành tab riêng, PT và phòng tập nằm trong trang Tài khoản.
 // Chỉ sắp xếp lại giao diện và đọc/ghi các bảng sẵn có, không đổi bảng Supabase.
 const V7={intro:!localStorage.getItem('vitalfit-seen')&&state.authTab==='login',guest:null};
 const V7tabs=[['workouts','Hôm nay','dashboard'],['nutrition','Ăn uống','meal'],['progress','Cơ thể','trending'],['shop','Cửa hàng','bag']];
@@ -1595,7 +1595,7 @@ const V7s={products:[],gyms:[],trainers:[],status:'idle',cat:'Tất cả',view:'
 const V7demo=[{id:'d1',name:'Whey Isolate 2lb',category:'Supplement',price:1150000,sale_price:990000,stock:12,description:'25 g đạm mỗi muỗng, vị socola.'},{id:'d2',name:'Găng tay tập tạ',category:'Phụ kiện Gym',price:220000,sale_price:null,stock:30,description:'Đệm lòng bàn tay, quấn cổ tay.'},{id:'d3',name:'Áo tank top Vibuff',category:'Trang phục Gym',price:290000,sale_price:249000,stock:20,description:'Vải thun lạnh, thoáng khí.'},{id:'d4',name:'Bình lắc 700 ml',category:'Shaker, bình nước',price:120000,sale_price:null,stock:0,description:'Có lưới đánh tan bột.'}];
 const v7money=v=>(Number(v)||0).toLocaleString('vi-VN')+'đ',v7url=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 // Ảnh sản phẩm lưu sẵn đường dẫn đầy đủ tới kho trang quản lý; đổi theo tên kho hiện tại để ảnh không vỡ khi đổi tên.
-const v7img=u=>v7url(u).replace(/^https:\/\/thethinkerstudio\.github\.io\/(vitalfit|vibuff-admin)\//,(location.hostname==='thethinkerstudio.github.io'?location.origin:'https://thethinkerstudio.github.io')+SITE_DIR);
+const v7img=u=>v7url(u).replace(/^https:\/\/thethinkerstudio\.github\.io\/(vitalfit|vibuff)\//,(location.hostname==='thethinkerstudio.github.io'?location.origin:'https://thethinkerstudio.github.io')+SITE_DIR);
 const v7price=p=>p.sale_price!=null&&p.sale_price<p.price?p.sale_price:p.price,v7max=p=>p.stock==null?99:p.stock;
 // Sản phẩm affiliate có affiliate_url: mở thẳng sang sàn, không qua giỏ hàng. Giá 0 = chưa có giá.
 // Món affiliate từ mức này trở lên không hiện số tiền, vì giá trên sàn hay đổi.
