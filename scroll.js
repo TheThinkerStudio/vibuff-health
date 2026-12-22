@@ -126,6 +126,7 @@
       }, { rootMargin: '0px 0px -8% 0px' });
       ios.push(io);
       Array.prototype.forEach.call(items, function (el, i) {
+        if (el.classList.contains('v75-prod')) return; /* Ảnh sản phẩm hiện ngay, không mờ dần. */
         var r = el.getBoundingClientRect();
         if (r.top < innerHeight * 0.92) el.style.setProperty('--v43-d', Math.min(i, 6) * 60 + 'ms');
         el.classList.add('v43-rise'); io.observe(el);
