@@ -1861,6 +1861,65 @@ document.addEventListener('click',async e=>{const o=e.target.closest('[data-v73-
  else if(a==='mute'){try{localStorage.getItem(V73.muteKey)?localStorage.removeItem(V73.muteKey):localStorage.setItem(V73.muteKey,'1')}catch(err){}v51draw()}
  else if(a==='end')await v73finish()});
 
+// ===== V7.5 · Nhật ký ăn sổ xuống từng buổi, bảng "Của bạn / Tiêu chuẩn", cửa hàng ô vuông, nền dịu =====
+// ---------- Ăn uống: mỗi buổi một dòng, bấm để sổ xuống ----------
+v53log=function(){const d=v53day(),rows=(state.records.nutrition_entries||[]).filter(r=>r.logged_on===d);
+ const groups=[...V53meals,...new Set(rows.map(r=>r.meal_type).filter(m=>m&&!V53meals.includes(m)))];
+ const meal=m=>{const rs=rows.filter(r=>r.meal_type===m),sum=k=>rs.reduce((a,r)=>a+(n(r[k])||0),0),k='meal-'+m,name=esc(m);
+  const add=V53meals.includes(m)?`<button type="button" class="v75-add" data-v53-meal="${name}" aria-label="Thêm món vào bữa ${name}">${I('plus','sm')}</button>`:'';
+  if(!rs.length)return `<div class="v75-meal none"><div class="v75-mealrow"><b>${name}</b><small>Chưa ghi</small></div>${add}</div>`;
+  return `<div class="v75-meal"><details data-v6-fold="${esc(k)}" ${v6isOpen(k,false)?'open':''}><summary class="v75-mealrow"><b>${name}</b><small>${rs.length} món · ${nf(sum('protein_g'),0)} g đạm</small><strong>${nf(sum('calories'),0)} kcal</strong>${I('chevronDown','sm v6-caret')}</summary><ul>${rs.map(r=>`<li><div><span>${esc(r.food_name)}</span><small>${nf(r.calories,0)} kcal · ${nf(r.protein_g,0)} g đạm</small></div>${del('nutrition_entries',r.id)}</li>`).join('')}</ul></details>${add}</div>`};
+ return `<section class="card v53-log v75-log"><div class="v53-dayrow"><button type="button" class="v51-icon" data-v53-day="-1" aria-label="Ngày trước">‹</button><div><b>${d===today()?'Hôm nay':v4dayLabel(d)}</b><small>Nhật ký ăn uống</small></div><button type="button" class="v51-icon" data-v53-day="1" aria-label="Ngày sau" ${d>=today()?'disabled':''}>›</button></div>${groups.map(meal).join('')}</section>`};
+
+// ---------- Cơ thể: số đo của bạn đặt cạnh mức tiêu chuẩn ----------
+// Nhóm sức khỏe có nguồn (Bộ Y tế QĐ 2892/2022, NICE NG246, WHO). Nhóm hình thể là tỉ lệ theo chiều cao app vẫn dùng để dự báo, chỉ để tham khảo.
+// Thiếu số đo thì để trống. App không hỏi giới tính nên chỉ số nào khác nhau giữa nam và nữ thì ghi cả hai mức.
+function v75standards(){const d=v38data(),H=goalNumber(d.height_cm,100,260),v=k=>n(d[k]),wt=v('weight_kg'),w=v('waist_cm'),hip=v('hip_cm'),sh=v('shoulder_cm'),m2=H?(H/100)**2:null;
+ const row=(name,you,unit,std,note,st)=>({name,you,unit,std,note,st:you==null?null:st}),r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+ const bmi=wt&&m2?r1(wt/m2):null,whtr=w&&H?r2(w/H):null,whr=w&&hip?r2(w/hip):null;
+ const bmiSt=bmi==null?null:bmi<18.5?['low','Thiếu cân']:bmi<23?['ok','Bình thường']:bmi<25?['warn','Thừa cân']:['bad','Béo phì'];
+ const lo=m2?Math.ceil(18.5*m2*10)/10:null,hi=m2?Math.floor(22.9*m2*10)/10:null;
+ const wtSt=!bmiSt?null:bmi<18.5?['low',`Thiếu ${nf(Math.max(.1,r1(lo-wt)))} kg`]:bmi<23?['ok','Trong khoảng']:['warn',`Hơn ${nf(Math.max(.1,r1(wt-hi)))} kg`];
+ const rSt=whtr==null?null:whtr<.4?['low','Thấp']:whtr<.5?['ok','Đạt']:whtr<.6?['warn','Nguy cơ tăng']:['bad','Nguy cơ cao'];
+ const wSt=!rSt?null:whtr>=.5?[rSt[0],`Hơn ${nf(Math.max(.1,r1(w-.5*H)))} cm`]:rSt;
+ const health=[row('BMI',bmi,'','18,5 – 22,9','Bộ Y tế',bmiSt),
+  row('Cân nặng',wt,'kg',H?`${nf(lo)} – ${nf(hi)} kg`:null,'Theo BMI bình thường',wtSt),
+  row('Vòng eo',w,'cm',H?`Dưới ${nf(.5*H)} cm`:null,'Nửa chiều cao. Bộ Y tế: nam dưới 90, nữ dưới 80',wSt),
+  row('Eo / chiều cao',whtr,'','0,4 – 0,49','NICE, cả nam và nữ',rSt),
+  row('Eo / mông',whr,'','Nam dưới 0,90<br>Nữ dưới 0,85','WHO',whr==null?null:whr<.85?['ok','Đạt']:whr<.9?['ref','Đạt nếu là nam']:['warn','Cao'])];
+ const shape=V39sites.filter(s=>s[3]).map(([k,l,,p])=>{const you=v(k),std=H?r1(p*H):null,gap=you!=null&&std!=null?r1(std-you):null;return row(l,you,'cm',std!=null?`${nf(std)} cm`:null,`${nf(p*100,0)}% chiều cao`,gap==null?null:gap>0?['ref',`Thiếu ${nf(gap)} cm`]:['ok','Đã tới mốc'])});
+ const vr=sh&&w?r2(sh/w):null;shape.push(row('Vai / eo',vr,'','1,4 – 1,6','Tỉ lệ thân chữ V',vr==null?null:vr<1.4?['ref','Dưới mốc']:['ok','Đã tới mốc']));
+ return {H,health,shape}}
+function v75standardCard(){const age=n(state.profile?.age_years),head='<div class="v6-card-h"><div><h3>Bạn so với tiêu chuẩn</h3><p>Lấy từ lần đo mới nhất của bạn</p></div></div>';
+ if(age!==null&&age<18)return `<section class="card v75-std">${head}<p class="form-note">Các mức này dành cho người từ 18 tuổi trở lên, nên không áp dụng cho bạn.</p></section>`;
+ const s=v75standards(),dec=r=>!r.unit&&r.name!=='BMI'?2:1;
+ const line=r=>`<tr><th scope="row">${r.name}</th><td class="you ${r.st?.[0]||''}">${r.you==null?'<span class="v75-na">—</span>':`<b>${nf(r.you,dec(r))}${r.unit?` <i>${r.unit}</i>`:''}</b>${r.st?`<small>${r.st[1]}</small>`:''}`}</td><td>${r.std?`<b>${r.std}</b>`:'<span class="v75-na">Cần chiều cao</span>'}<small>${r.note}</small></td></tr>`;
+ const miss=[...new Set([...s.health,...s.shape].filter(r=>r.you==null).map(r=>r.name.toLowerCase()))];
+ const table=(t,std,rs)=>`<table class="v75-table"><thead><tr><th scope="col">${t}</th><th scope="col">Của bạn</th><th scope="col">${std}</th></tr></thead><tbody>${rs.map(line).join('')}</tbody></table>`;
+ return `<section class="card v75-std">${head}${s.H?'':'<button type="button" class="v6-miss" data-v7-goal>Chưa có chiều cao · <b>nhập chiều cao</b></button>'}${table('Sức khỏe','Tiêu chuẩn',s.health)}${table('Hình thể','Mốc tham khảo',s.shape)}${miss.length?`<button type="button" class="v6-miss" data-v6-open="measure">Còn ${miss.length} dòng thiếu số đo · <b>thêm số đo</b></button>`:''}<p class="form-note">Mức sức khỏe theo <a href="https://hoatieu.vn/phap-luat/quyet-dinh-2892-qd-byt-2022-tai-lieu-chuyen-mon-huong-dan-chan-doan-dieu-tri-benh-beo-phi-217088" target="_blank" rel="noopener noreferrer">Bộ Y tế</a>, <a href="https://www.nice.org.uk/guidance/ng246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity" target="_blank" rel="noopener noreferrer">NICE</a>, <a href="https://www.who.int/publications/i/item/9789241501491" target="_blank" rel="noopener noreferrer">WHO</a>. BMI không phân biệt cơ và mỡ. Mốc hình thể là tỉ lệ thẩm mỹ theo chiều cao, không phải chuẩn y khoa.</p></section>`}
+const _v75progress=progressPage;
+progressPage=function(){return v6dom(_v75progress(),r=>{const body=r.querySelector('.v6-bodycard'),how=r.querySelector('[data-v6-fold="how"]');
+ if(body)body.insertAdjacentHTML('afterend',v75standardCard());
+ // Các ô chỉ số cũ trong phần "Cách tính" đã nằm trong bảng trên, chỉ giữ lại lời giải thích.
+ if(how&&body){how.querySelectorAll('.vf37-ratios').forEach(x=>x.remove());const t=how.querySelector('.v6-fold-t');if(t)t.innerHTML='<b>Cách tính dự báo</b><small>Giả định và nguồn của mô hình</small>'}})};
+
+// ---------- Cửa hàng: nhóm hàng và sản phẩm dạng ô vuông ----------
+Object.assign(icons,{shirt:'<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/>',bottle:'<path d="M9 2h6v4H9zM8 6h8l1 4v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10z"/><path d="M7 13h10"/>',lunch:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 13h18M12 13v7M8 8V5h8v3"/>',pill:'<rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',shoe:'<path d="M3 7v11h18v-3c0-2-2-3-5-3.5L10 7c-1 2-4 2-7 0Z"/><path d="M3 15h18M11 11l1.5-1.5M14 12.5l1.2-1.5"/>',out:'<path d="M8 16 17 7M9 7h8v8"/>'});
+const V75ico={'Phụ kiện Gym':'dumbbell','Trang phục Gym':'shirt','Shaker, bình nước':'bottle','Meal Prep':'lunch','Supplement':'pill','Giày Gym':'shoe'},V75peek=6;
+function v75prod(p){const aff=v7url(p.affiliate_url),price=v7price(p),out=!aff&&p.stock!=null&&p.stock<=0,line=V7s.cart.find(c=>c.id===p.id),host=aff?esc(v72host(aff)):'';
+ const info=`${v7media(p.image_url,p.name)}<div class="v75-info"><h3>${esc(p.name)}</h3>${!aff&&p.description?`<p>${esc(p.description)}</p>`:''}`;
+ if(aff){const hide=!price||price>=V72priceMax;return `<a class="card v75-prod aff" href="${esc(aff)}" target="_blank" rel="sponsored noopener">${info}${hide?'':`<div class="v75-price"><small>Chỉ từ</small> <b>${v7money(price)}</b></div>`}</div><span class="v75-buy">${I('bag','sm')} ${hide?'Xem giá':'Mua'} trên ${host}</span></a>`}
+ return `<article class="card v75-prod">${info}<div class="v75-price"><b>${v7money(price)}</b>${price<p.price?` <s>${v7money(p.price)}</s>`:''}</div>${line&&!out?v7qty(line):`<button type="button" class="btn btn-primary" data-v7="add" data-id="${esc(p.id)}" ${out?'disabled':''}>${out?'Hết hàng':'Thêm vào giỏ'}</button>`}</div></article>`}
+const _v75shopList=v7shopList;
+v7shopList=function(){if(!V7s.products.length)return _v75shopList();
+ const known=v72cats(),of=p=>p.category||'Khác',cats=[...known,...new Set(V7s.products.map(of).filter(c=>!known.includes(c)))];if(V7s.cat!=='Tất cả'&&!cats.includes(V7s.cat))V7s.cat='Tất cả';
+ const all=V7s.cat==='Tất cả',by=c=>V7s.products.filter(p=>of(p)===c);
+ const tiles=`<div class="v75-cats" id="v75-cats">${cats.map(c=>{const k=by(c).length,on=c===V7s.cat;return `<button type="button" class="${on?'on':''}" aria-pressed="${on}" data-v75-cat="${esc(on?'Tất cả':c)}">${I(V75ico[c]||'bag')}<b>${esc(c)}</b><small>${k?`${k} món`:'Sắp có'}</small></button>`}).join('')}</div>`;
+ const group=c=>{const l=by(c);if(all&&!l.length)return '';const few=all?l.slice(0,V75peek):l,more=all&&l.length>4;
+  return `<div class="v75-head"><h3>${esc(c)}</h3>${all?(more?`<button type="button" class="${l.length<=V75peek?'few':''}" data-v75-cat="${esc(c)}">Xem cả ${l.length} món</button>`:''):'<button type="button" data-v75-cat="Tất cả">Xem tất cả nhóm</button>'}</div>${l.length?`<div class="v75-grid ${all?'peek':''}">${few.map(v75prod).join('')}</div>`:`<section class="card v7-empty">${I(V75ico[c]||'bag')}<p class="muted">Nhóm này sắp có hàng.</p></section>`}`};
+ return `${state.mode==='demo'?'<p class="v7-demo">Sản phẩm mẫu, chỉ để xem trước giao diện.</p>':''}${tiles}${(all?cats:[V7s.cat]).map(group).join('')}<p class="form-note">Một số liên kết có thể là liên kết affiliate: VitalFit nhận hoa hồng nhỏ, giá bạn trả không đổi. Giá Shopee có thể thay đổi, xem giá mới nhất khi bấm mua. <a href="${V52privacy}#affiliate" target="_blank" rel="noopener">Tìm hiểu thêm</a>.</p>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v75-cat]');if(!b)return;const far=!b.closest('.v75-cats');V7s.cat=b.dataset.v75Cat;render();if(far)document.getElementById('v75-cats')?.scrollIntoView({block:'start'})});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){

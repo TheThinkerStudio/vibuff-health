@@ -21,7 +21,7 @@
 
 /* NEON PERFORMANCE */
 :root{color-scheme:dark;--ink:#f0fff6;--muted:#a1b9ab;--surface:#0b1811;--bg:#030906;--line:#204833;--lime:#36f58c;--green:#39f58d;--dark:#123322;--shadow:0 8px 30px #0006}
-body{background:#030906 url('neon-grid.webp') center/cover fixed;color:var(--ink)}h1,h2,h3,h4,.brand,.mobile-brand{font-weight:900!important;letter-spacing:-.035em}h1,h2{ text-transform:uppercase} .sidebar,.card,.stat-card,.auth-right,.auth-shell,.mobile-more-box,.bottom-nav{background:#08140ff5!important;color:var(--ink);border-color:var(--line)!important}.hero,.auth-left{background:linear-gradient(100deg,#03100cbb,#02100833),url('neon-grid.webp') center/cover!important;border:1px solid #24a760}.hero h2{font-weight:900}.btn-primary,.btn-accent{background:#36f58c!important;color:#04120a!important;font-weight:900}.btn-ghost,.input,.select,.textarea,.pill-tabs button,.coach-user,.mobile-more-box button{background:#0c2116!important;color:#e9fff0!important;border-color:#28533b!important}.field-label,.data-table td,.data-table td strong,.activity-text strong,.exercise-info strong{color:#e6f8ed!important}.tag,.pill,.activity-icon,.stat-icon,.quick-circle,.exercise-count{background:#133925!important;color:#5cff9f!important}.exercise-item,.progress-summary>div,.macro-tile,.wellness-metric,.empty-chart,.settings-section,.side-tip,.alert,.coach-user.active{background:#0c2116!important;border-color:#224832!important;color:#d8f6e2!important}.alert.warning{background:#302719!important;color:#f8d29a!important}.pill-tabs button.active,.track-switch button.active{background:#36f58c!important;color:#04120a!important}.chart-gridline,.data-table td{stroke:#254737;border-color:#20402d}.chart-line{stroke:#36f58c}.chart-dot{stroke:#36f58c;fill:#092015}.macro-bar{background:#183825}.track-switch{display:flex;gap:8px;margin:15px 0}.track-switch button{flex:1;padding:12px 8px;background:#10261a;color:#d6fbe3;border:1px solid #28563a;border-radius:9px;font-weight:900}.video-panel{margin-top:18px;border:1px solid #2e995b;border-radius:14px;padding:14px;background:#050f09}.video-panel iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin:12px 0;background:#000}.video-panel a{color:#54ff9e;display:inline-block;margin:9px 0;text-decoration:underline}.video-input{display:flex;gap:8px;flex-wrap:wrap}.video-input input{flex:1;min-width:140px}.sidebar nav button.active,.bottom-nav button.active{color:#39ff99!important}.auth-card,.topbar,.stat-card strong{color:var(--ink)!important}.date-chip{background:#10261a!important;color:#d6fbe3!important}.data-table th,.hint,.exercise-info small{color:#a1b9ab!important}
+body{background:var(--bg);color:var(--ink)}h1,h2,h3,h4,.brand,.mobile-brand{font-weight:900!important;letter-spacing:-.035em}h1,h2{ text-transform:uppercase} .sidebar,.card,.stat-card,.auth-right,.auth-shell,.mobile-more-box,.bottom-nav{background:#08140ff5!important;color:var(--ink);border-color:var(--line)!important}.hero,.auth-left{background:#0f1f18!important;border:1px solid #24a760}.hero h2{font-weight:900}.btn-primary,.btn-accent{background:#36f58c!important;color:#04120a!important;font-weight:900}.btn-ghost,.input,.select,.textarea,.pill-tabs button,.coach-user,.mobile-more-box button{background:#0c2116!important;color:#e9fff0!important;border-color:#28533b!important}.field-label,.data-table td,.data-table td strong,.activity-text strong,.exercise-info strong{color:#e6f8ed!important}.tag,.pill,.activity-icon,.stat-icon,.quick-circle,.exercise-count{background:#133925!important;color:#5cff9f!important}.exercise-item,.progress-summary>div,.macro-tile,.wellness-metric,.empty-chart,.settings-section,.side-tip,.alert,.coach-user.active{background:#0c2116!important;border-color:#224832!important;color:#d8f6e2!important}.alert.warning{background:#302719!important;color:#f8d29a!important}.pill-tabs button.active,.track-switch button.active{background:#36f58c!important;color:#04120a!important}.chart-gridline,.data-table td{stroke:#254737;border-color:#20402d}.chart-line{stroke:#36f58c}.chart-dot{stroke:#36f58c;fill:#092015}.macro-bar{background:#183825}.track-switch{display:flex;gap:8px;margin:15px 0}.track-switch button{flex:1;padding:12px 8px;background:#10261a;color:#d6fbe3;border:1px solid #28563a;border-radius:9px;font-weight:900}.video-panel{margin-top:18px;border:1px solid #2e995b;border-radius:14px;padding:14px;background:#050f09}.video-panel iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin:12px 0;background:#000}.video-panel a{color:#54ff9e;display:inline-block;margin:9px 0;text-decoration:underline}.video-input{display:flex;gap:8px;flex-wrap:wrap}.video-input input{flex:1;min-width:140px}.sidebar nav button.active,.bottom-nav button.active{color:#39ff99!important}.auth-card,.topbar,.stat-card strong{color:var(--ink)!important}.date-chip{background:#10261a!important;color:#d6fbe3!important}.data-table th,.hint,.exercise-info small{color:#a1b9ab!important}
 
 /* OTP / accessible auth tabs */
 .auth-tabs{background:#102219;border:1px solid #286044}.auth-tabs button{color:#b9d2c4}.auth-tabs button.active{background:#32ef88;color:#06150d}.auth-card input[name="otp"]{font-size:24px;letter-spacing:.25em;font-weight:800;text-align:center;min-height:60px}.auth-card .btn-text{min-height:44px}
@@ -710,3 +710,63 @@ body,button,input,select,textarea,.btn{font-family:'Be Vietnam Pro',system-ui,-a
 .v51-body .v51-chip+.v51-chip{margin-left:6px}.v51-stats.v73-3{grid-template-columns:repeat(3,1fr)}
 .v73-pick .v51-preview .v73-fold{background:none;border:0}.v73-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--v6-acc)}.v73-fold summary::-webkit-details-marker{display:none}
 .v73-fold summary small{display:flex;align-items:center;gap:6px;font-weight:500}.v73-fold details[open] summary svg{transform:rotate(180deg)}
+
+/* ===== V7.5 · Nền dịu, nhật ký sổ xuống, bảng tiêu chuẩn, cửa hàng ô vuông ===== */
+/* Nền: một màu tối phẳng và hai quầng sáng mờ. Đặt ở lớp riêng cố định để cuộn mượt trên iPhone. */
+body{background:#0a1210}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 46% at 82% -6%,#1c5a4166 0%,#1c5a4100 100%),radial-gradient(80% 40% at 0% 104%,#16405466 0%,#16405400 100%),#0a1210}
+.card,.stat-card{background-color:#121d19!important;border-color:#22342c!important;box-shadow:none!important}
+.sidebar,.bottom-nav,.mobile-more-box{background:#0e1714!important;border-color:#22342c!important}
+:root{--v6-card2:#18261f;--v6-line:#263a31}
+
+/* Nhật ký ăn uống */
+.v75-log{padding-bottom:6px!important}
+.v75-meal{position:relative;border-top:1px solid var(--v6-line)}
+.v75-mealrow{display:grid;grid-template-columns:52px 1fr auto 18px;align-items:center;gap:8px;min-height:54px;padding-right:50px;list-style:none;cursor:pointer}
+.v75-mealrow::-webkit-details-marker{display:none}
+.v75-mealrow b{font-size:15px}.v75-mealrow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}.v75-mealrow strong{font-size:14px;color:var(--v6-acc);white-space:nowrap}
+.none .v75-mealrow{cursor:default}
+.v75-add{position:absolute;right:-4px;top:5px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--v6-acc);cursor:pointer}
+.v75-add:active{background:var(--v6-card2)}
+.v75-meal ul{list-style:none;margin:0 0 12px;padding:2px 12px;border-radius:12px;background:var(--v6-card2)}
+.v75-meal li{display:flex;align-items:center;gap:10px;padding:8px 0}.v75-meal li+li{border-top:1px solid var(--v6-line)}
+.v75-meal li div{flex:1;min-width:0}.v75-meal li span{display:block;font-size:14px;font-weight:600;line-height:1.35}.v75-meal li small{font-size:12px;color:var(--muted)}
+.v53-tile{min-height:0;padding:10px 38px 10px 12px;background:var(--v6-card2);border-color:var(--v6-line)}.v53-tile span{white-space:nowrap;margin-right:-28px}
+
+/* Bảng Của bạn / Tiêu chuẩn */
+.v75-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px;font-size:14px;text-align:left}
+.v75-table th:first-child{width:29%}.v75-table th:nth-child(2){width:29%}
+.v75-table thead th{padding:9px 10px;background:var(--v6-card2);font-size:12px;font-weight:700;color:var(--muted)}
+.v75-table thead th:first-child{border-radius:10px 0 0 10px;color:var(--ink)}.v75-table thead th:last-child{border-radius:0 10px 10px 0}
+.v75-table tbody th,.v75-table td{padding:10px;border-bottom:1px solid var(--v6-line);vertical-align:top;line-height:1.35}
+.v75-table tbody tr:last-child>*{border-bottom:0}
+.v75-table tbody th{font-weight:600}.v75-table td b{font-weight:700}.v75-table td b i{font-style:normal;font-weight:500;font-size:12px}
+.v75-table small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.v75-table .you b{font-size:16px}.v75-table .ok small{color:var(--v6-acc)}.v75-table .warn small{color:var(--v6-ora)}.v75-table .bad small{color:#ff9384}.v75-table .low small,.v75-table .ref small{color:var(--v6-blue)}
+.v75-na{color:var(--muted)}
+
+/* Cửa hàng */
+.v75-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px;scroll-margin-top:12px}
+.v75-cats button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:12px;border:1px solid #22342c;border-radius:14px;background:#121d19;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.v75-cats .icon{width:22px;height:22px;margin-bottom:6px;color:var(--v6-acc)}.v75-cats b{font-size:13px;line-height:1.3}.v75-cats small{font-size:12px;color:var(--muted);margin-top:auto}
+.v75-cats .on{background:var(--v6-acc);border-color:var(--v6-acc);color:#04120a}.v75-cats .on .icon,.v75-cats .on small{color:#04120a}
+.v75-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:4px}.v75-head h3{font-size:17px}
+.v75-head button{min-height:44px;padding:0;border:0;background:none;color:var(--v6-acc);font:600 14px/1.2 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.v75-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-bottom:20px}
+.v75-prod{display:flex;flex-direction:column;min-width:0;padding:0!important;overflow:hidden;color:inherit;text-decoration:none}
+.v75-prod .v7-img{aspect-ratio:1;border-radius:0;background:#fff}.v75-prod .v7-ph{background:var(--v6-card2)}
+.v75-info{flex:1;display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px}
+.v75-info h3{font:600 14px/1.4 'Be Vietnam Pro',sans-serif!important;letter-spacing:0;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v75-info p{font-size:12px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v75-price{font-size:12px;color:var(--muted)}.v75-price b{font-size:16px;color:var(--ink)}
+.v75-buy{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:0 6px;background:#d63a14;color:#fff;font-size:13.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.v75-prod.aff .v75-info{justify-content:space-between;padding-bottom:10px}.v75-prod.aff .v75-price b{font-size:20px;letter-spacing:-.02em;color:#ff9a76}
+.v75-info .btn,.v75-info .v7-qty{margin-top:auto}.v75-info .btn{width:100%;padding:0 8px;font-size:14px}
+@media(max-width:374px){.v75-buy .icon{display:none}.v75-buy{font-size:12.5px;padding:0 2px;letter-spacing:-.02em}.v75-info{padding:10px}}
+@media(max-width:860px){.v75-grid.peek>:nth-child(n+5){display:none}}
+@media(min-width:861px){.v75-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.v75-cats{grid-template-columns:repeat(6,1fr)}.v75-head .few{display:none}}
+@media(hover:hover){.aff:hover .v75-buy{background:#ba2f0e}.v75-prod:hover,.v75-cats button:not(.on):hover{border-color:#3d6451!important}}
+@media(prefers-reduced-motion:no-preference){.v75-prod,.v75-cats button{transition:transform .14s ease-out,border-color .15s}a.v75-prod:active,.v75-cats button:active{transform:scale(.97)}}
+/* Nút Shopee: một vệt sáng lướt qua khi mở cửa hàng, chỉ một lần để không rối mắt. */
+@media(prefers-reduced-motion:no-preference){.v75-buy::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-100%);animation:v75shine .9s .7s ease-out 1}}
+@keyframes v75shine{to{transform:translateX(100%)}}

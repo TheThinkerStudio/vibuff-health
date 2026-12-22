@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#10191b" />
+  <meta name="theme-color" content="#0a1210" />
   <meta name="description" content="VitalFit — Nhật ký tập gym, số đo cơ thể, dinh dưỡng và sức khỏe riêng tư." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
@@ -12,40 +12,56 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="VitalFit" />
   <title>VitalFit · Your fitness space</title>
-  <link rel="stylesheet" href="scrollcraft/scrollcraft.app.css?v=7.4.0" />
-  <link rel="stylesheet" href="styles.css?v=7.4.0" />
-  <link rel="stylesheet" href="scroll.css?v=7.4.0" />
+  <link rel="stylesheet" href="scrollcraft/scrollcraft.app.css?v=7.5.2" />
+  <link rel="stylesheet" href="styles.css?v=7.5.2" />
+  <link rel="stylesheet" href="scroll.css?v=7.5.2" />
   <style>
-    .vf-load{gap:4px}
-    .vf-load-logo{width:84px;height:84px;border-radius:24px;position:relative;margin-bottom:14px;animation:vfBeat 1.6s ease-in-out infinite}
-    .vf-load-logo:before{content:"";position:absolute;inset:-14px;border-radius:34px;background:radial-gradient(circle,#36f58c55,#36f58c00 70%);animation:vfGlow 1.6s ease-in-out infinite}
-    .vf-load-logo svg{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(0 8px 24px #36f58c40)}
-    .vf-load-word{font-size:32px;font-weight:800;letter-spacing:-.065em;opacity:0;animation:vfUp .6s .15s ease-out forwards}
-    .vf-load-word span{color:#36f58c}
-    .vf-load-pulse{width:200px;height:36px;margin-top:6px}
-    .vf-load-pulse path{fill:none;stroke:#36f58c;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300;animation:vfDraw 1.6s ease-in-out infinite}
-    .vf-load p{opacity:0;animation:vfUp .6s .35s ease-out forwards}
-    .vf-dots i{font-style:normal;animation:vfDot 1.2s infinite}.vf-dots i:nth-child(2){animation-delay:.2s}.vf-dots i:nth-child(3){animation-delay:.4s}
-    @keyframes vfBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.08)}24%{transform:scale(.98)}36%{transform:scale(1.05)}50%{transform:scale(1)}}
-    @keyframes vfGlow{0%,100%{opacity:.35;transform:scale(.9)}20%{opacity:1;transform:scale(1.08)}}
-    @keyframes vfDraw{0%{stroke-dashoffset:300}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-    @keyframes vfUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-    @keyframes vfDot{0%,100%{opacity:.2}50%{opacity:1}}
-    @media (prefers-reduced-motion:reduce){.vf-load *,.vf-load *:before{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
-  </style>
-</head>
+    /* Màn hình mở app: câu động lực hiện từng chữ. Nằm ngoài #app để app tải ngay bên dưới. */
+    .vf-splash{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:32px 28px calc(32px + env(safe-area-inset-bottom));background:radial-gradient(90% 46% at 82% -6%,#1c5a4180 0%,#1c5a4100 100%),#0a1210;color:#f0fff6;cursor:pointer;transition:opacity .32s ease-out,transform .32s ease-out}
+    .vf-splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+    .vf-splash>*{width:100%;max-width:620px;margin-inline:auto}
+    .vf-splash-brand{display:flex;align-items:center;gap:10px;font:800 17px/1 Manrope,'Be Vietnam Pro',sans-serif;letter-spacing:-.03em}
+    .vf-splash-brand svg{width:34px;height:34px}.vf-splash-brand b{color:#36f58c}
+    .vf-splash-say{margin:0;font:800 clamp(38px,11.5vw,68px)/1.2 Manrope,'Be Vietnam Pro',sans-serif;letter-spacing:-.04em;text-wrap:balance}
+    .vf-splash-say span{display:inline-block;opacity:0;transform:translateY(.45em);animation:vfWord .5s cubic-bezier(.2,.8,.3,1) forwards;animation-delay:calc(var(--i)*70ms)}
+    .vf-splash-say .hi{color:#36f58c}
+    .vf-splash-bar{height:4px;border-radius:9px;background:#1c3529;overflow:hidden}
+    .vf-splash-bar i{display:block;height:100%;width:35%;border-radius:9px;background:#36f58c;animation:vfSlide 1.2s ease-in-out infinite}
+    @keyframes vfWord{to{opacity:1;transform:none}}
+    @keyframes vfSlide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+    @media (prefers-reduced-motion:reduce){.vf-splash-say span{animation:none;opacity:1;transform:none}.vf-splash-bar i{animation:none;width:100%;opacity:.5}.vf-splash{transition:none}}
+  </style></head>
 <body>
-  <div id="app"><div class="initial-loading vf-load" role="status" aria-label="Đang tải VitalFit">
-    <div class="vf-load-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#36f58c"/><path d="M17 17h9.5L32 36.5 37.5 17H47L36.5 48h-9z" fill="#04120a"/></svg></div>
-    <div class="vf-load-word">VITAL<span>FIT</span></div>
-    <svg class="vf-load-pulse" viewBox="0 0 220 40" aria-hidden="true"><path d="M0 20h70l8-14 10 28 10-26 8 12h114"/></svg>
-    <p>Đang chuẩn bị không gian của bạn<span class="vf-dots"><i>.</i><i>.</i><i>.</i></span></p>
-  </div></div>
+  <div id="vf-splash" class="vf-splash" role="status" aria-label="Đang mở VitalFit">
+    <div class="vf-splash-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#36f58c"/><path d="M17 17h9.5L32 36.5 37.5 17H47L36.5 48h-9z" fill="#04120a"/></svg><span>VITAL<b>FIT</b></span></div>
+    <p class="vf-splash-say" id="vf-say">Mở app lên là bạn đã thành công rồi.</p>
+    <div class="vf-splash-bar" aria-hidden="true"><i></i></div>
+  </div>
+  <div id="app"></div>
+  <script>
+  /* Mỗi lần mở app hiện một câu, lần lượt theo danh sách. Phần trong dấu * được tô xanh. Sửa hoặc thêm câu ngay tại đây. */
+  (function(){
+    var SAY=['Mở app lên là bạn *đã thành công rồi.*','Bước khó nhất là bắt đầu. *Bạn vừa làm xong.*','Bạn có mặt ở đây. *Thế là thắng rồi.*','Hôm nay bạn đã chọn *chính mình.*','Một buổi nhỏ hôm nay, *một bạn khác ngày mai.*','Không cần hoàn hảo. *Chỉ cần có mặt.*','Người bạn muốn trở thành *vừa mở app này.*'];
+    var MIN=1800; /* thời gian tối thiểu (ms) để kịp đọc câu; chạm vào màn hình để bỏ qua */
+    var box=document.getElementById('vf-splash'),say=document.getElementById('vf-say'),app=document.getElementById('app'),t0=Date.now(),i=0,again=false,done=false;
+    try{i=Number(localStorage.getItem('vitalfit-say'))||0;localStorage.setItem('vitalfit-say',String((i+1)%SAY.length));again=!!sessionStorage.getItem('vitalfit-opened');sessionStorage.setItem('vitalfit-opened','1')}catch(e){}
+    var hi=false,n=0;say.textContent='';
+    SAY[i%SAY.length].split('*').forEach(function(part){part.trim().split(/\s+/).forEach(function(w){if(!w)return;var s=document.createElement('span');s.textContent=w;s.style.setProperty('--i',n++);if(hi)s.className='hi';say.append(s,' ')});hi=!hi});
+    function close(){if(done)return;done=true;box.classList.add('out');setTimeout(function(){box.remove()},340)}
+    /* Chỉ đóng khi app đã vẽ xong. Tải lại trang trong cùng phiên thì không chờ thêm. */
+    var skip=again;
+    function ready(){return app.childElementCount>0}
+    function check(){if(ready()&&(skip||Date.now()-t0>=MIN))close()}
+    new MutationObserver(function(_,o){if(ready()){o.disconnect();check()}}).observe(app,{childList:true});
+    setTimeout(check,MIN);
+    box.addEventListener('click',function(){skip=true;check()});
+  })();
+  </script>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
   <script src="/vitalfit/shop-config.js"></script>
-  <script src="scrollcraft/scrollcraft.js?v=7.4.0"></script>
-  <script src="scroll.js?v=7.4.0"></script>
-  <script src="app.js?v=7.4.0"></script>
+  <script src="scrollcraft/scrollcraft.js?v=7.5.2"></script>
+  <script src="scroll.js?v=7.5.2"></script>
+  <script src="app.js?v=7.5.2"></script>
 </body>
 </html>
