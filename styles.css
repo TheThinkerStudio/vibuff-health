@@ -692,3 +692,15 @@ body,button,input,select,textarea,.btn{font-family:'Be Vietnam Pro',system-ui,-a
 .v7-chips~.v6-subhead{margin:18px 0 8px}
 .v7-price b small{font-size:12px;font-weight:500;color:var(--muted)}
 .v7-prod:has(a[rel^="sponsored"]) .v7-img{aspect-ratio:1}
+
+/* ===== V7.3 · Tập nhanh tại nhà ===== */
+.v73-card{display:grid;gap:12px}.v73-card h3,.v73-card p{margin:0}.v73-card p{margin-top:4px}
+.v73-go{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v73-go .btn,.v73-card>.btn{min-height:48px}
+.v73-gap{width:44px}.v73-info{margin:4px 0 14px;font-size:14px;line-height:1.55}
+.v73-pick .v51-preview li{display:block;padding:0}.v73-pick .v51-preview .v51-cue{margin:10px 10px 12px}.v73-pick .vf39-vid{padding:0 8px}
+.v73-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.v73-row>span{flex:1;min-width:0}.v73-row>svg{color:#36f58c;flex:none}
+.v73-time{margin:14px 0 0;text-align:center}.v73-time b{font:800 clamp(52px,16vw,72px)/1 Manrope,'Be Vietnam Pro',sans-serif;font-variant-numeric:tabular-nums;color:#36f58c}
+.v73-time>div{height:6px;border-radius:9px;background:#163323;overflow:hidden;margin-top:10px}.v73-time i{display:block;height:100%;background:#36f58c;transition:width .5s linear}.v73-time.off{opacity:.5}
+.v73-foot{grid-template-columns:64px 1fr 64px}.v73-foot .btn-ghost{min-height:56px;padding:0;border-radius:16px}.v73-foot [data-v73="prev"] svg{transform:scaleX(-1)}
+.v51-body .v51-chip+.v51-chip{margin-left:6px}.v51-stats.v73-3{grid-template-columns:repeat(3,1fr)}
