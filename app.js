@@ -1650,6 +1650,48 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(
 const V7hash={'#cua-hang':'shop','#pt':'connect','#phong-tap':'connect','#cong-dong':'connect'}[location.hash];
 if(V7hash){V7.guest=V7hash;V7.deep=V7hash;history.replaceState(null,'',location.pathname+location.search)}
 
+// ===== V7.1 · Phản hồi khi bấm, Tài khoản gọn hơn, ghi nhận hợp tác affiliate =====
+// ---------- Hiệu ứng ----------
+// Gợn sáng vẽ ở lớp phủ ngoài #app nên không mất khi trang vẽ lại ngay sau cú bấm. Tôn trọng cài đặt giảm chuyển động.
+const V71={calm:matchMedia('(prefers-reduced-motion: reduce)'),page:null,step:'',cart:0};
+const V71hit='button,.btn,.v7-item,summary,.v7-seg label,.switch';
+document.addEventListener('click',e=>{if(V71.calm.matches)return;const el=e.target.closest?.(V71hit);if(!el||el.disabled)return;const r=el.getBoundingClientRect();if(!r.width||r.height>220)return;
+ const kb=!e.clientX&&!e.clientY,x=kb?r.width/2:e.clientX-r.left,y=kb?r.height/2:e.clientY-r.top,d=2*Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
+ const box=document.createElement('span');box.className='v71-rip';box.setAttribute('aria-hidden','true');box.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
+ const dot=document.createElement('i');dot.style.cssText=`left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px`;if(el.matches('.btn-primary,.on,.v51-go'))dot.className='dark';
+ box.append(dot);document.body.append(box);setTimeout(()=>box.remove(),520)},true);
+// Mục thu gọn: nội dung trượt xuống khi chính người dùng mở, không chạy lại mỗi lần trang vẽ lại.
+document.addEventListener('click',e=>{const s=e.target.closest?.('summary');if(!s)return;const d=s.parentElement;if(!d.open)[...d.children].forEach(c=>{if(c!==s){c.classList.add('v71-drop');setTimeout(()=>c.classList.remove('v71-drop'),350)}})});
+const _v71render=render;
+render=function(){const same=V71.page===state.page;_v71render();V71.page=state.user?state.page:null;
+ if(state.user&&!same)document.querySelector('.bottom-nav .active .icon')?.classList.add('v71-pop');
+ const c=v7count();if(c!==V71.cart){if(c>V71.cart)document.querySelectorAll('.v7-badge,.v7-cartbtn b').forEach(b=>b.classList.add('v71-pop'));V71.cart=c}};
+V71.cart=v7count();
+// Màn hình tập: chuyển bài / nghỉ / tổng kết thì trượt nhẹ; bấm +/− chỉ có gợn sáng để thao tác nhanh.
+const _v71draw=v51draw;
+v51draw=function(){_v71draw();const s=V51.s,k=V51.open&&s?`${s.phase}|${s.i}`:'';if(k&&k!==V71.step)document.querySelector('#v51-root .v51-body')?.classList.add('v71-in');V71.step=k};
+
+// ---------- Tài khoản: bỏ mục trùng, còn một danh sách và một mục dữ liệu ----------
+const _v71profile=profilePage;
+profilePage=function(){return v6dom(_v71profile(),r=>{
+ const menu=r.querySelector('.v7-menu'),priv=r.querySelector('[data-v6-fold="privacy"]'),data=r.querySelector('[data-v6-fold="danger"]'),out=menu?.querySelector('[data-action="logout"]'),sw=priv?.querySelector('#coach-share'),reset=priv?.querySelector('[data-action="reset-demo"]');
+ if(!menu||!data)return;
+ if(v48standalone())menu.querySelector('[data-v48-install]')?.remove();
+ if(sw){const row=document.createElement('label');row.className='v7-item v71-share';row.innerHTML=`${I('shield')}<span><b>Cho huấn luyện viên xem tiến độ</b><small>Chỉ xem số đo và buổi tập, không xem ăn uống</small></span>`;row.append(sw);menu.append(row)}
+ if(reset)data.querySelector('.v47-row')?.append(reset);priv?.remove();
+ const t=data.querySelector('.v6-fold-t');if(t)t.innerHTML='<b>Dữ liệu và riêng tư</b><small>Tải về, xóa dữ liệu, xóa tài khoản, chính sách</small>';
+ if(out){const box=document.createElement('section');box.className='card v7-menu';box.append(out);data.after(box)}})};
+// Cơ thể: hai mục nhập liệu đã có nút "Đo mới" và "Sửa" ở thẻ đầu, nên chỉ hiện khi đang mở.
+const _v71progress=progressPage;
+progressPage=function(){return v6dom(_v71progress(),r=>{r.querySelector('[data-v6-fold="measure"]')?.classList.add('v71-lazy');if(v4setupDone())r.querySelector('[data-v6-fold="setup"]')?.classList.add('v71-lazy')})};
+
+// ---------- Cửa hàng: nhận hợp tác affiliate ----------
+function v71affiliate(){return `<section class="card v71-aff"><h3>VitalFit nhận hợp tác affiliate</h3><p class="muted">Bạn có đồ tập, thực phẩm bổ sung hoặc dịch vụ cho người tập? Gửi thông tin để được giới thiệu tại đây.</p><button type="button" class="btn btn-ghost" data-v71-aff>Gửi đề nghị hợp tác</button></section>`}
+const _v71shop=v7shopPage;
+v7shopPage=function(){const h=_v71shop();return V7s.view==='list'&&V7s.status!=='loading'?h+v71affiliate():h};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-v71-aff]'))return;V7s.kind='gymer';V7s.msg='[Hợp tác affiliate] Nhãn hàng / sản phẩm: ';if(state.user)state.page='connect';else V7.guest='connect';render();window.scrollTo(0,0);
+ const f=document.getElementById('v7-join');f?.scrollIntoView({block:'center'});f?.elements.name.focus({preventScroll:true})});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){

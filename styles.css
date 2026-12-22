@@ -669,3 +669,22 @@ body,button,input,select,textarea,.btn{font-family:'Be Vietnam Pro',system-ui,-a
 .v7-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.v7-price s{margin-left:0}
 .sidebar .nav-item.active{background:#123523!important;color:#eafff2!important}
 @media(max-width:860px){.shell{align-content:start}}
+
+/* ===== V7.1 · Phản hồi khi bấm ===== */
+.v71-rip{position:fixed;z-index:3000;overflow:hidden;pointer-events:none}
+.v71-rip i{position:absolute;border-radius:50%;background:#9dffc9;opacity:.34;animation:v71rip .5s cubic-bezier(.2,.7,.3,1) forwards}.v71-rip i.dark{background:#fff;opacity:.5}
+@keyframes v71rip{from{transform:scale(.05)}to{transform:scale(1);opacity:0}}
+.v71-lazy:not([open]){display:none}
+.v7-item.v71-share{cursor:pointer}.v7-item .switch{flex:none}
+.v71-aff{margin-top:14px;display:grid;gap:10px;justify-items:start}.v71-aff h3,.v71-aff p{margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .btn,.bottom-nav button,.v7-item,.v7-ava,.v7-chips button,.v7-qty button,.v62-opts button,.v53-tile,.v6-seg button,.v6-fold>summary{transition:transform .14s ease-out,background-color .15s,border-color .15s}
+ .btn:active:not(:disabled),.v7-ava:active,.v7-chips button:active,.v7-qty button:active,.v62-opts button:active,.v6-seg button:active{transform:scale(.95)}
+ .bottom-nav button:active{transform:scale(.9)}.v7-item:active,.v6-fold>summary:active{transform:scale(.985)}
+ .v71-pop{animation:v71pop .38s cubic-bezier(.3,1.6,.5,1)}
+ .v71-drop{animation:v71drop .26s ease-out}
+ .v71-in{animation:v71in .28s ease-out}
+}
+@keyframes v71pop{0%{transform:scale(.6)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes v71drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes v71in{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
