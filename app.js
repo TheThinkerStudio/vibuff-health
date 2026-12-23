@@ -1925,18 +1925,6 @@ v7shopList=function(){if(!V7s.products.length)return _v75shopList();
  return `${state.mode==='demo'?'<p class="v7-demo">Sản phẩm mẫu, chỉ để xem trước giao diện.</p>':''}${tiles}${(all?cats:[V7s.cat]).map(group).join('')}<p class="form-note">Một số liên kết có thể là liên kết affiliate: Vibuff nhận hoa hồng nhỏ, giá bạn trả không đổi. Giá Shopee có thể thay đổi, xem giá mới nhất khi bấm mua. <a href="${V52privacy}#affiliate" target="_blank" rel="noopener">Tìm hiểu thêm</a>.</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v75-cat]');if(!b)return;const far=!b.closest('.v75-cats');V7s.cat=b.dataset.v75Cat;render();if(far)document.getElementById('v75-cats')?.scrollIntoView({block:'start'})});
 
-// ===== V7.7 · Linh vật trâu cử động =====
-// Mỗi động tác là một dải khung hình trong linh-vat/dong-<tên>.webp, nhịp chuyển khung nằm ở .v77-a trong styles.css.
-// Trâu chỉ để trang trí nên đứng ở chỗ trống sẵn có: góc phải đầu mỗi mục, cạnh câu nhắc lúc nghỉ, và thay huy hiệu lúc xong buổi.
-const V77act={dashboard:'nang-ta',workouts:'nang-ta',nutrition:'an-com',progress:'do-tay',shop:'mua-sam',profile:'mua-sam'};
-function v77trau(act,cls=''){return `<span class="v77-trau ${cls}" aria-hidden="true"><i class="v77-a ${act}"></i></span>`}
-const _v77layout=pageLayout;
-pageLayout=function(){const act=V77act[state.page];return v6dom(_v77layout(),r=>{const bar=act&&r.querySelector('.topbar');if(!bar)return;bar.classList.add('v77-bar');bar.insertAdjacentHTML('beforeend',v77trau(act))})};
-const _v77draw=v51draw;
-v51draw=function(){_v77draw();const s=V51.s;if(!V51.open||!s)return;const root=document.getElementById('v51-root');
- if(s.phase==='rest'&&!s.home){const tip=root.querySelector('.v51-restbody .v51-tip');if(tip){const row=document.createElement('div');row.className='v77-say';row.innerHTML=v77trau('uong-nuoc');tip.before(row);row.append(tip)}}
- if(s.phase==='done'){const b=root.querySelector('.v51-badge');if(b)b.outerHTML=v77trau('an-mung','big')}};
-
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
