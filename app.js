@@ -515,7 +515,7 @@ function v32refresh(){const f=$('#v31-setup'),el=$('#v32-preview');if(f&&el)el.i
 function v32heightCard(){return `<div class="v3-metric"><small>Chiều cao</small><strong>${nf(state.profile?.height_cm)} cm</strong><span>Chỉ số tham chiếu</span><span>Không đặt mục tiêu thay đổi</span></div>`;}
 function v31setup(){const p=state.profile||{},selectedGoal=goalOptions.includes(p.goal)?p.goal:goalOptions[0];return `<section class="card v3-section v31-setup" id="goal-setup"><div class="section-head"><div><span class="tag">STEP 01 · BODY SETUP</span><h2>ĐẶT MỤC TIÊU CỦA BẠN</h2><p>Điền thông tin, chọn một trong 5 mục tiêu, rồi lưu một lần cho tất cả.</p></div></div><form id="v31-setup" class="form-grid"><h3 class="span-all v31-sub">01 · Thông tin cá nhân</h3>${field('Tên hiển thị','display_name','text',p.display_name||'','maxlength="60"',true)}${field('Tuổi (18+)','age_years','number',p.age_years,'min="18" max="100" step="1"')}${selectField('Trình độ','training_level',[['beginner','Mới bắt đầu / tập lại'],['experienced','Đã tập quen']],p.training_level||'beginner')}${selectField('Số buổi / tuần','training_days',[1,2,3,4,5,6].map(x=>[x,x+' buổi']),trainingDays())}${selectField('Mục tiêu','goal',goalOptions,selectedGoal)}${selectField('Thời hạn mục tiêu','goal_months',[1,3,6,9,12].map(x=>[x,x+' tháng']),p.goal_months||6)}<h3 class="span-all v31-sub">02 · Số đo hiện tại</h3><p class="span-all form-note">Chỉ nhập số đo hiện tại. Hệ thống sẽ dự tính các mốc cần thay đổi theo mục tiêu, không bắt bạn nhập số đo mong muốn thủ công.</p>${field('Chiều cao (cm)','height_cm','number',p.height_cm,'min="50" max="260" step="0.1"')}${ALLM.map(([k,t,u,pk,min,max])=>field(t+' ('+u+')',k,'number',lastMetric(k),`min="${k==='body_fat_pct'?1:min}" max="${k==='body_fat_pct'?70:max}" step="0.1"`)).join('')}<button class="btn btn-primary full span-all" type="submit">${I('check','sm')} LƯU TẤT CẢ THÔNG TIN</button></form></section>`}
 function v31profileSummary(){const p=state.profile||{};return `<section class="card v3-section"><div class="section-head"><div><span class="tag">CURRENT STATUS</span><h3>${esc(p.display_name||'Thành viên')}</h3><p>${nf(p.age_years,0)} tuổi · ${nf(p.height_cm)} cm · ${trainingDays()} buổi/tuần · ${esc(v3goal())}</p></div><button class="btn btn-ghost btn-sm" data-nav="dashboard">Chỉnh tại Tổng quan</button></div><div class="v3-metrics">${v32heightCard()}${ALLM.map(([k,t,u,pk])=>{const valid=sorted('body_measurements','measured_on').filter(r=>n(r[k])!==null),last=valid[0],first=valid.at(-1);return `<div class="v3-metric"><small>${t}</small><strong>${nf(last?.[k])} ${u}</strong><span>Ban đầu: ${nf(first?.[k])} ${u}</span><span>Thay đổi thực tế: ${goalDelta(valid.length>1?Number(last[k])-Number(first[k]):null,u)}</span><span>Mục tiêu: ${n(p[pk])===null?'Theo dõi thực tế':nf(p[pk])+' '+u}</span></div>`}).join('')}</div></section>`}
-async function v31save(data){const keys=['height_cm','age_years','training_days','goal_months'],payload=numericFields(Object.fromEntries(keys.map(k=>[k,data[k]])),keys);payload.display_name=(data.display_name||'').trim();payload.goal=data.goal;payload.training_level=data.training_level;if(!payload.display_name)throw Error('Nhập tên hiển thị.');const auto=autoGoal(data,state.profile||{});Object.assign(payload,auto.values,{auto_goal_key:auto.key});const measurements={};for(const [k] of V3metrics){const v=n(data[k]);if(v!==null&&v!==n(lastMetric(k)))measurements[k]=v}const extra={};for(const [k] of V37metrics){const v=n(data[k]);if(v!==null&&v!==n(lastMetric(k)))extra[k]=v}if(state.mode==='demo'){state.profile={...state.profile,...payload};if(Object.keys(measurements).length||Object.keys(extra).length)state.records.body_measurements.unshift({...measurements,...extra,id:makeId(),user_id:state.user.id,measured_on:today(),created_at:new Date().toISOString(),note:'Cập nhật từ Tổng quan'});saveDemo()}else{await request(`${BASE}/rest/v1/rpc/save_vitalfit_setup`,'POST',{p_profile:payload,p_measurements:measurements,p_date:today()},await token());await v37saveExtra(extra);await reloadData()}state.programDay=1;state.videoExercise=null;render();toast('Đã lưu tất cả thông tin.')}
+async function v31save(data){const keys=['height_cm','age_years','training_days','goal_months'],payload=numericFields(Object.fromEntries(keys.map(k=>[k,data[k]])),keys);payload.display_name=(data.display_name||'').trim();payload.goal=data.goal;payload.training_level=data.training_level;if(!payload.display_name)throw Error('Nhập tên hiển thị.');const auto=autoGoal(data,state.profile||{});Object.assign(payload,auto.values,{auto_goal_key:auto.key});const measurements={};for(const [k] of V3metrics){const v=n(data[k]);if(v!==null&&v!==n(lastMetric(k)))measurements[k]=v}const extra={};for(const [k] of V37metrics){const v=n(data[k]);if(v!==null&&v!==n(lastMetric(k)))extra[k]=v}if(state.mode==='demo'){state.profile={...state.profile,...payload};if(Object.keys(measurements).length||Object.keys(extra).length)state.records.body_measurements.unshift({...measurements,...extra,id:makeId(),user_id:state.user.id,measured_on:today(),created_at:new Date().toISOString(),note:'Cập nhật từ Tổng quan'});saveDemo()}else{await request(`${BASE}/rest/v1/rpc/save_vitalfit_setup`,'POST',{p_profile:payload,p_measurements:measurements,p_date:today()},await token());await v37saveExtra(extra);await reloadData()}state.programDay=v78day();state.videoExercise=null;render();toast('Đã lưu tất cả thông tin.')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-alt-base]');if(!t||t.disabled)return;const base=t.dataset.altBase,key=`${state.user?.id}|${V3.day}|${state.programDay}|${base}`;V3.drafts[key]={...(V3.drafts[key]||{}),alternative:!V3.drafts[key]?.alternative};state.videoExercise=null;render()});
 // Integrate with the existing render and database functions; no replacement of OTP/auth.
 const oldDashboard=dashboardPage,oldProgress=progressPage,oldNutrition=nutritionPage,oldWellness=wellnessPage,oldProfile=profilePage,oldSave=handleSave;
@@ -637,7 +637,7 @@ function v37energy(){const b=v3body(),age=n(state.profile?.age_years),h=n(state.
  return `<div class="vf37-ratios"><div class="vf37-ratio"><span>BMR (Mifflin–St Jeor)</span><strong>${nf(bmr,0)} kcal</strong><small>Năng lượng khi nghỉ.</small></div><div class="vf37-ratio"><span>Duy trì ~${nf(tdee,0)} kcal</span><strong>${nf(tdee+adj,0)} kcal/ngày</strong><small>${adj<0?'Thâm hụt tối đa 500 kcal hoặc 20%.':adj>0?'Dư nhẹ tối đa 300 kcal hoặc 10%.':'Giữ cân bằng năng lượng.'}</small></div><div class="vf37-ratio"><span>Protein</span><strong>${nf(p1,0)}–${nf(p2,0)} g/ngày</strong><small>1,6–2,2 g/kg khi tập tạ. Bệnh thận: hỏi bác sĩ.</small></div></div><p class="form-note">Ước tính, sai số lớn giữa từng người; theo dõi cân nặng 2–3 tuần rồi chỉnh. Không dùng cho người dưới 18 tuổi, phụ nữ mang thai hoặc người có bệnh chuyển hóa.</p>`}
 const _v3wellness=v3wellness;
 v3wellness=function(){return _v3wellness()+`<section class="card v3-section"><div class="section-head"><div><span class="tag">ENERGY</span><h3>Năng lượng & protein tham khảo</h3></div></div>${v37energy()}</section>`};
-document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='vf37-prefs')return;e.stopImmediatePropagation();e.preventDefault();const d=values(f);v37setPrefs({saved:true,risk:!!d.risk_heart,avoid:Object.keys(V37avoid).filter(k=>d['avoid_'+k])});V38.edit=false;state.programDay=1;render();toast('Đã lưu. Phần an toàn được ẩn gọn.')},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='vf37-prefs')return;e.stopImmediatePropagation();e.preventDefault();const d=values(f);v37setPrefs({saved:true,risk:!!d.risk_heart,avoid:Object.keys(V37avoid).filter(k=>d['avoid_'+k])});V38.edit=false;state.programDay=v78day();render();toast('Đã lưu. Phần an toàn được ẩn gọn.')},true);
 document.addEventListener('click',e=>{if(e.target.closest('[data-v38-edit]')){V38.edit=true;render()}});
 
 // ===== V3.9: video trong từng bài, giáo án theo nhóm cơ, tính calo nhanh, dự báo số đo =====
@@ -1342,7 +1342,7 @@ workoutsPage=function(){return v6dom(_v6workouts(),r=>{
  cov?.remove();if(today){const t=document.createElement('template');t.innerHTML=v6coverage();today.after(t.content)}
  add(`<h4 class="v6-subhead">Tùy chọn khác</h4>`);
  const sess=v4sessions();
- if(manual){anchor?anchor.before(manual):r.append(manual);v6wrap(manual,'manual','sliders','Ghi tay, đổi buổi','Tự chọn bài, mức tạ, số hiệp và đánh dấu hoàn thành',false)}
+ if(manual){anchor?anchor.before(manual):r.append(manual);v6wrap(manual,'manual','sliders','Ghi tay','Ghi bù buổi đã tập, kể cả ngày trước',false)}
  if(hist){anchor?anchor.before(hist):r.append(hist);v6wrap(hist,'hist','calendar','Lịch sử buổi tập',sess.length?`${sess.length} buổi · gần nhất ${v4wd[new Date(sess[0].date+'T00:00:00').getDay()]} ${dateNice(sess[0].date).slice(0,5)}`:'Chưa có buổi nào',false)}
  if(safety){anchor?anchor.before(safety):r.append(safety);v6wrap(safety,'safety','shield','An toàn trước khi tập','Khai báo một lần: bệnh tim mạch, đau vai/gối/lưng',true)}
  const safe=r.querySelector('.vf38-safe');if(safe){anchor?anchor.before(safe):r.append(safe)}
@@ -1924,6 +1924,81 @@ v7shopList=function(){if(!V7s.products.length)return _v75shopList();
   return `<div class="v75-head"><h3>${esc(c)}</h3>${all?(more?`<button type="button" class="${l.length<=V75peek?'few':''}" data-v75-cat="${esc(c)}">Xem cả ${l.length} món</button>`:''):'<button type="button" data-v75-cat="Tất cả">Xem tất cả nhóm</button>'}</div>${l.length?`<div class="v75-grid ${all?'peek':''}">${few.map(v75prod).join('')}</div>`:`<section class="card v7-empty">${I(V75ico[c]||'bag')}<p class="muted">Nhóm này sắp có hàng.</p></section>`}`};
  return `${state.mode==='demo'?'<p class="v7-demo">Sản phẩm mẫu, chỉ để xem trước giao diện.</p>':''}${tiles}${(all?cats:[V7s.cat]).map(group).join('')}<p class="form-note">Một số liên kết có thể là liên kết affiliate: Vibuff nhận hoa hồng nhỏ, giá bạn trả không đổi. Giá Shopee có thể thay đổi, xem giá mới nhất khi bấm mua. <a href="${V52privacy}#affiliate" target="_blank" rel="noopener">Tìm hiểu thêm</a>.</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v75-cat]');if(!b)return;const far=!b.closest('.v75-cats');V7s.cat=b.dataset.v75Cat;render();if(far)document.getElementById('v75-cats')?.scrollIntoView({block:'start'})});
+
+// ===== V7.8 · Tập theo thứ tự tự chọn: máy bận thì để bài đó lại, app gợi ý bài nên tập tiếp =====
+// x.tier: 0 bài chính, 1 bổ trợ, 2 cardio. x.later: số bài đã xong lúc bấm "Để sau"; còn bằng số đó nghĩa là máy vừa bận xong,
+// chưa tập thêm bài nào nên chưa gợi lại. s.custom: người tập đã đổi thứ tự, lúc này mới xét chuyện xen kẽ nhóm cơ.
+const V78={list:false};
+function v78day(){const s=v51load();return s&&!s.home&&s.phase!=='done'?s.pd:v4nextDay()}
+function v78saved(s){return s.items.filter(x=>x.saved).length}
+function v78tier(x){return x.kind==='walk'?2:x.tier??1}
+function v78open(x){return !x.saved&&!x.skipped}
+function v78share(a,b){const m=v6musclesOf(a);return v6musclesOf(b).some(k=>m.includes(k))}
+// Bài nên tập kế tiếp: {i, why}. skipCur: bỏ bài đang mở ra ngoài (dùng khi bấm "Để sau").
+function v78next(s,skipCur){const cnt=v78saved(s),cur=s.items[s.i],prev=cur&&(cur.saved||cur.done.length)?cur:s.items[s.last],
+  list=s.items.map((x,i)=>({x,i,busy:x.later===cnt?1:0,tier:v78tier(x),same:s.custom&&prev&&prev!==x&&v78share(prev.title,x.title)?1:0})).filter(o=>v78open(o.x)&&!(skipCur&&o.i===s.i));
+ if(!list.length)return {i:-1,why:''};
+ list.sort((a,b)=>a.busy-b.busy||a.tier-b.tier||a.same-b.same||a.i-b.i);const o=list[0],passed=list.some(p=>p.i<o.i&&p.tier===o.tier&&p.busy===o.busy&&p.same);
+ const why=o.x.done.length?`Còn ${o.x.sets-o.x.done.length} hiệp chưa xong`:o.x.later!=null&&!o.busy?'Lúc nãy máy bận, giờ quay lại thử':o.tier===2?'Cardio để cuối, sau khi xong tạ':passed?'Khác nhóm cơ vừa tập, cơ kia được nghỉ':o.tier===0?'Bài chính, nên tập lúc còn khỏe':'Bài tiếp theo trong giáo án';
+ return {i:o.i,why}}
+const _v78nextIndex=v51nextIndex;
+// s.why: lý do gợi ý, hiện ở màn nghỉ khi người tập đã tự đổi thứ tự.
+v51nextIndex=function(s,from){if(s.home)return _v78nextIndex(s,from);const nx=v78next(s);s.why=s.custom?nx.why:'';return nx.i};
+function v78go(s,i){const x=s.items[i];if(!x||x.saved)return;if(i!==s.i){if(s.items[s.i]?.done.length)s.last=s.i;if(i!==v78next(s).i)s.custom=true;s.i=i;V51.video=false}x.skipped=false;delete x.later}
+
+// ---------- Bảng chọn bài trong lúc tập ----------
+function v78sheet(s){const rec=v78next(s,true),cur=s.items[s.i],curOpen=v78open(cur);
+ const rows=s.items.map((x,i)=>{const on=i===s.i&&curOpen,isRec=i===rec.i,st=x.saved?'Đã xong':on?'Đang ở bài này':x.skipped?'Đã bỏ · chạm để tập lại':x.done.length?`Đã xong ${x.done.length}/${x.sets} hiệp`:x.later!=null?`Để sau · ${v51target(x)}`:v51target(x);
+  return `<li><button type="button" class="v78-row ${x.saved?'done':''} ${on?'on':''} ${isRec?'rec':''}" data-v78="pick" data-i="${i}" ${x.saved||on?'disabled':''}>${v51thumb(x.title)?`<img src="${v51thumb(x.title)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="v51-noimg">${i+1}</span>`}<span><strong>${esc(x.title)}</strong><small>${esc(V3ex[x.title]?.[1]||'')}${V3ex[x.title]?.[1]?' · ':''}${st}</small>${isRec?`<em>Nên tập tiếp: ${rec.why.charAt(0).toLowerCase()+rec.why.slice(1)}</em>`:''}</span>${x.saved?I('check','sm'):''}</button></li>`}).join('');
+ const acts=curOpen&&s.phase==='work'?`<div class="v78-acts">${rec.i>=0?`<button type="button" class="btn btn-primary" data-v78="later">Để bài này sau</button>`:''}<button type="button" class="btn btn-ghost" data-v51="skip">Bỏ hẳn hôm nay</button></div>`:'';
+ return `<div class="v51-sheet" data-v78="close"><div class="v51-sheet-box v78-box" role="dialog" aria-modal="true" aria-label="Chọn bài tập"><div class="v78-h"><div><h3>Chọn bài tập</h3><p class="muted small">Máy đang bận thì tập bài khác trước. App nhắc lại bài để sau.</p></div><button type="button" class="v51-icon" data-v78="close" aria-label="Đóng">${I('close','sm')}</button></div><ol class="v78-list">${rows}</ol>${acts}</div></div>`}
+const _v78draw=v51draw;
+v51draw=function(){const old=document.querySelector('#v51-root .v78-list')?.scrollTop||0;_v78draw();const s=V51.s,r=document.querySelector('#v51-root .v51');if(!V51.open||!s||s.home||s.phase==='done'||!r){V78.list=false;return}
+ const lab=r.querySelector('.v51-top-mid b');if(lab&&s.phase==='work')lab.textContent=`Bài ${s.i+1} / ${s.items.length} · xong ${v78saved(s)}`;
+ const btn=r.querySelector('.v51-foot [data-v51="skip"]');if(btn){btn.textContent='Đổi bài';btn.removeAttribute('data-v51');btn.dataset.v78='open'}
+ if(s.phase==='rest'){const up=r.querySelector('.v51-next'),x=s.items[s.i];if(up&&s.items.filter(v78open).length>1){const why=s.why&&!x.done.length?`<em class="v78-why">${esc(s.why)}</em>`:'';up.querySelector('div').insertAdjacentHTML('beforeend',why);up.insertAdjacentHTML('beforeend','<button type="button" class="btn btn-ghost btn-sm" data-v78="open">Đổi bài</button>')}}
+ if(V78.list){r.insertAdjacentHTML('beforeend',v78sheet(s));const l=r.querySelector('.v78-list');if(l)l.scrollTop=old}};
+// Nhớ bài vừa xong để gợi ý bài kế tiếp khác nhóm cơ.
+const _v78save=v51save;
+v51save=async function(x,s){await _v78save(x,s);if(!s.home&&x.saved&&x.done.length){const i=s.items.indexOf(x);if(i>=0)s.last=i}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v78]');if(!b)return;const a=b.dataset.v78,s=V51.s;
+ if(a==='start'){e.preventDefault();v78start(Number(b.dataset.i));return}
+ if(!s||s.home||V51.saving)return;
+ if(a==='open'){V78.list=true;v51draw();return}
+ if(a==='close'){if(b.classList.contains('v51-sheet')&&e.target!==b)return;V78.list=false;v51draw();return}
+ if(a==='pick'){v78go(s,Number(b.dataset.i));s.why='';V78.list=false;v51store();v51draw();return}
+ if(a==='later'){const nx=v78next(s,true);if(nx.i<0){toast('Chỉ còn bài này. Chưa tập được thì bấm "Bỏ hẳn hôm nay".');return}const x=s.items[s.i];x.later=v78saved(s);if(x.done.length)s.last=s.i;s.custom=true;s.i=nx.i;delete s.items[nx.i].later;V51.video=false;V78.list=false;v51store();v51draw();toast(`Để ${x.title} lại sau. ${nx.why}.`)}});
+document.addEventListener('click',e=>{if(e.target.closest('#v51-root [data-v51="skip"]'))V78.list=false},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&V78.list){e.stopImmediatePropagation();V78.list=false;v51draw()}},true);
+
+// ---------- Bắt đầu từ bài bất kỳ, đúng buổi đang chọn ----------
+const _v78start=v51start;
+v51start=function(){const p=v51plan();_v78start();const s=V51.s;if(!p||!s||s.home||!V51.open)return;s.items.forEach((x,i)=>{x.tier=x.kind==='walk'?2:i<(p.day.main||0)?0:1});v51store()};
+// Mở lại buổi đang dở: đặt đúng buổi và ngày, để kiểm tra "đã lưu" không nhầm sang buổi khác.
+const _v78show=v51show;
+v51show=function(){const s=V51.s;if(s&&!s.home&&s.phase!=='done'){state.programDay=s.pd;V3.day=today()}V78.list=false;_v78show()};
+async function v78start(i){if(V51.saving)return;let s=v51load();if(s&&(s.home||s.phase==='done'||s.pd!==state.programDay)){V51.saving=true;let ok;try{ok=await v73settle()}finally{V51.saving=false}if(!ok)return;s=null}
+ if(s)v51show();else v51start();s=V51.s;if(!s||s.home||!V51.open||!(i>=0))return;if(s.items[i]&&!s.items[i].saved&&i!==s.i){v78go(s,i);s.phase='work';v51store();v51draw()}}
+// Nút trên thẻ luôn mở đúng buổi ghi trên thẻ. Trước đây đổi buổi khi đang tập dở vẫn mở lại buổi cũ.
+document.addEventListener('click',e=>{const c=e.target.closest('.v51-today .v51-cta');if(!c)return;const s=v51load();if(s&&!s.home&&s.phase!=='done'&&s.pd!==state.programDay){e.preventDefault();e.stopImmediatePropagation();v78start(-1)}},true);
+const _v78card=v51card;
+v51card=function(){const html=_v78card(),p=v51plan();if(!html||!p)return html;const s=v51load(),live=s&&!s.home&&s.pd===p.pd&&s.phase!=='done',viewToday=V3.day===today();return v6dom(html,r=>{
+ const li=[...r.querySelectorAll('.v51-preview > li:not(.v62-sec)')],saved=p.day.ex.map(b=>!!v3done(b)),n0=saved.filter(Boolean).length,left=saved.length-n0,cta=r.querySelector('.v51-cta');
+ if(cta&&!live&&n0&&left)cta.innerHTML=`${I('play','sm')} Tập nốt ${left} bài còn lại`;
+ const rec=live?(v78open(s.items[s.i])?s.i:v78next(s).i):saved.indexOf(false);
+ if(viewToday)li.forEach((x,i)=>{if(saved[i]||i>=saved.length)return;const b=document.createElement('button');b.type='button';b.className='v78-start';b.dataset.v78='start';b.dataset.i=i;b.append(...x.childNodes);b.insertAdjacentHTML('beforeend',i===rec?`<em>${live?'Đang tập':'Nên tập trước'}</em>`:I('play','sm'));x.append(b);x.classList.add('v78-li')});
+ const sum=r.querySelector('[data-v6-fold="list"] > summary span');if(sum&&viewToday&&left)sum.textContent=`Chọn bài tập trước (${left} bài)`;
+ const ol=r.querySelector('.v51-preview');if(ol&&viewToday&&left)ol.insertAdjacentHTML('beforebegin','<p class="muted small v78-hint">Máy nào trống thì chạm bài đó để tập trước. Nên xong bài chính rồi tới bổ trợ, cardio để cuối.</p>')})};
+// Trang Hôm nay đã có nút "Tiếp tục" trên thẻ buổi tập thì không hiện thêm thanh nổi giống hệt.
+const _v78layout=pageLayout;
+pageLayout=function(){const html=_v78layout(),s=v51load();if(!s||s.home||s.phase==='done'||state.page!=='workouts'||s.pd!==state.programDay||V3.day!==today())return html;return v6dom(html,r=>r.querySelector('.v51-resume')?.remove())};
+// Phần ghi tay: bỏ ô "Đổi buổi" thứ hai, dùng ô trên thẻ buổi tập.
+const _v78workouts=workoutsPage;
+workoutsPage=function(){return v6dom(_v78workouts(),r=>r.querySelectorAll('[data-v6-fold="manual"] [data-v4-day]').forEach(x=>(x.closest('label,.field')||x).remove()))};
+// Không nhập mức tạ (hoặc bài không dùng tạ) thì không ghi "0 kg".
+const _v78work=v51work,_v78done=v51done;
+v51work=function(s){return s.home?_v78work(s):_v78work(s).replace(' · Lần trước: <b>0 kg</b>',' · Lần trước không ghi tạ')};
+v51done=function(s){return _v78done(s).replace(/ · tới 0 kg</g,' · không ghi tạ<')};
 
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';

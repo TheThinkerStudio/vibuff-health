@@ -770,3 +770,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* Nút Shopee: một vệt sáng lướt qua khi mở cửa hàng, chỉ một lần để không rối mắt. */
 @media(prefers-reduced-motion:no-preference){.v75-buy::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-100%);animation:v75shine .9s .7s ease-out 1}}
 @keyframes v75shine{to{transform:translateX(100%)}}
+
+/* ===== V7.8 · Chọn bài tập trước ===== */
+.v78-box{max-height:88dvh;grid-template-rows:auto minmax(0,1fr) auto}
+.v78-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.v78-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;align-content:start}
+.v78-row,.v78-start{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.v78-row{border-radius:14px;background:#08150e;border:1px solid #1a3a29}
+.v78-row img{width:64px;height:44px;border-radius:9px;object-fit:cover;flex:none;background:#123322}
+.v78-row>span:not(.v51-noimg){flex:1;min-width:0}.v78-row strong{display:block;font-size:14px;line-height:1.3}.v78-row small{color:var(--muted)}
+.v78-row em,.v78-why{display:block;font-style:normal;font-size:12px;font-weight:700;color:#36f58c;margin-top:2px}
+.v78-row.rec{border-color:#36f58c}.v78-row.done{opacity:.55;cursor:default}.v78-row.on{border-style:dashed;cursor:default}.v78-row svg{color:#36f58c;flex:none}
+.v78-acts{display:flex;gap:8px}.v78-acts .btn{flex:1;min-width:0;white-space:normal}
+.v51-preview li.v78-li{padding:0}.v78-start em{flex:none;font-style:normal;font-size:11px;font-weight:800;color:#04120a;background:#36f58c;border-radius:99px;padding:4px 9px}.v78-start>svg{flex:none;color:#36f58c;margin-right:6px}
+.v78-row:focus-visible,.v78-start:focus-visible{outline:2px solid #36f58c;outline-offset:2px;border-radius:14px}
+.v78-hint{margin:0 0 10px}.v51-next .btn{flex:none}
+@media(prefers-reduced-motion:no-preference){.v78-row:active,.v78-start:active{transform:scale(.98)}}
