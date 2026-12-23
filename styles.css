@@ -770,3 +770,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* Nút Shopee: một vệt sáng lướt qua khi mở cửa hàng, chỉ một lần để không rối mắt. */
 @media(prefers-reduced-motion:no-preference){.v75-buy::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-100%);animation:v75shine .9s .7s ease-out 1}}
 @keyframes v75shine{to{transform:translateX(100%)}}
+
+/* ===== V7.7 · Linh vật trâu ===== */
+.v77-trau{flex:none;width:92px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v77-trau img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;transform-origin:50% 100%}
+.v77-trau.big{width:min(190px,48vw);margin:4px auto 10px;display:block}
+.v77-say{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0}
+.v77-say p{position:relative;flex:1;margin:0!important;padding:11px 14px;border-radius:14px;background:#1b2b25;color:var(--ink);font-size:14px;line-height:1.5;text-align:left}
+.v77-say p::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:inherit;transform:rotate(45deg);border-radius:2px}
+@media(prefers-reduced-motion:no-preference){.v77-trau.hop img,.v71-in .v77-trau.big img{animation:v77hop .55s cubic-bezier(.3,.7,.3,1)}}
+@keyframes v77hop{0%{transform:none}20%{transform:scale(1.08,.88)}50%{transform:translateY(-12px) scale(.95,1.07)}80%{transform:scale(1.04,.96)}100%{transform:none}}

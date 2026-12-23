@@ -1925,6 +1925,40 @@ v7shopList=function(){if(!V7s.products.length)return _v75shopList();
  return `${state.mode==='demo'?'<p class="v7-demo">Sản phẩm mẫu, chỉ để xem trước giao diện.</p>':''}${tiles}${(all?cats:[V7s.cat]).map(group).join('')}<p class="form-note">Một số liên kết có thể là liên kết affiliate: Vibuff nhận hoa hồng nhỏ, giá bạn trả không đổi. Giá Shopee có thể thay đổi, xem giá mới nhất khi bấm mua. <a href="${V52privacy}#affiliate" target="_blank" rel="noopener">Tìm hiểu thêm</a>.</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v75-cat]');if(!b)return;const far=!b.closest('.v75-cats');V7s.cat=b.dataset.v75Cat;render();if(far)document.getElementById('v75-cats')?.scrollIntoView({block:'start'})});
 
+// ===== V7.7 · Linh vật trâu và tiếng tạ =====
+// Ảnh trong linh-vat/, âm thanh trong sound.js (window.VF_SOUND). Trâu đổi dáng theo việc đang diễn ra, bấm vào thì nhún một cái và gõ tạ.
+const V77={prev:null};
+function v77trau(pose,cls=''){return `<button type="button" class="v77-trau ${cls}" data-v77-trau aria-label="Trâu Vibuff"><img src="linh-vat/trau-${pose}.webp" alt="" draggable="false"></button>`}
+function v77ring(name){window.VF_SOUND?.tap(name)}
+// iPhone chỉ mở khóa âm thanh trong một cú chạm, và khóa lại sau khi có cuộc gọi hoặc chuyển app, nên mỗi lần chạm đều gọi lại.
+document.addEventListener('click',()=>window.VF_SOUND?.wake(),true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v77-trau]');if(!b)return;v77ring('ready');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')});
+
+// ---------- Thẻ chuỗi ngày: trâu nói câu nhắc ----------
+const _v77streakCard=v6streakCard;
+v6streakCard=function(){return v6dom(_v77streakCard(),r=>{const msg=r.querySelector('.v6-streak-msg');if(!msg)return;const s=v6streak(),pose=s.done?(s.cur>=s.best&&s.cur>2?'an-mung':'gong'):s.cur?'nang-ta':'nghi';
+ const row=document.createElement('div');row.className='v77-say';row.innerHTML=v77trau(pose);msg.before(row);row.append(msg)})};
+
+// ---------- Trong buổi tập: nghỉ thì trâu uống nước, xong buổi thì trâu ăn mừng ----------
+const _v77show=v51show;
+v51show=function(){V77.prev=null;_v77show()};
+const _v77draw=v51draw;
+v51draw=function(){_v77draw();const s=V51.s;if(!V51.open||!s){V77.prev=null;return}
+ const root=document.getElementById('v51-root'),resting=s.home?s.phase==='rest'&&s.steps[s.step].t==='rest':s.phase==='rest';
+ if(resting){const tip=root.querySelector('.v51-restbody .v51-tip'),row=document.createElement('div');row.className='v77-say';row.innerHTML=v77trau('nghi');
+  if(tip){tip.before(row);row.append(tip)}else{row.insertAdjacentHTML('beforeend','<p>Hít thở sâu, sắp tới động tác tiếp theo.</p>');root.querySelector('.v51-restbody .v51-next')?.before(row)}}
+ if(s.phase==='done'){const b=root.querySelector('.v51-badge');if(b)b.outerHTML=v77trau('an-mung','big')}
+ // Chỉ phát tiếng khi vừa chuyển bước, không phát khi mở lại hay bấm +/−. Tập tại nhà đã có tiếng bíp riêng nên chỉ thêm tiếng cuối buổi.
+ const was=V77.prev;V77.prev=s.phase;if(!was||was===s.phase)return;
+ if(s.phase==='done')v77ring('done');else if(s.home)return;else if(s.phase==='rest')v77ring('set');else if(s.restEnd)v77ring('ready')};
+
+// ---------- Tài khoản: bật / tắt âm thanh ----------
+const _v77profile=profilePage;
+profilePage=function(){return v6dom(_v77profile(),r=>{const menu=r.querySelector('.v7-menu');if(!menu||!window.VF_SOUND)return;
+ const row=document.createElement('label');row.className='v7-item v71-share';row.innerHTML=`${I('sound')}<span><b>Âm thanh</b><small>Tiếng tạ khi mở app, xong hiệp và hết giờ nghỉ</small></span><input type="checkbox" class="switch" role="switch" id="v77-sound" ${VF_SOUND.on?'checked':''} aria-label="Âm thanh">`;menu.append(row)})};
+icons.sound='<path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>';
+document.addEventListener('change',e=>{if(e.target.id!=='v77-sound')return;VF_SOUND.on=e.target.checked;if(e.target.checked)v77ring('set')});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
