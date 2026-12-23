@@ -1,24 +1,19 @@
-/* Vibuff · Âm thanh giao diện. File trong am-thanh/ (bộ "UI sounds pack" chủ app chọn); đổi tiếng thì thay file hoặc sửa bảng SOUNDS.
+/* Vibuff · Âm thanh giao diện: chuông mềm, có đuôi vang. Đổi tiếng thì thay file cùng tên trong am-thanh/.
    Trình duyệt (nhất là iPhone) chỉ cho phát tiếng sau khi người dùng chạm màn hình lần đầu, nên trước đó tap() im lặng. */
 (function () {
-  const KEY = 'vibuff-sound-off', GAIN = 2.6; // file gốc thu nhỏ (đỉnh khoảng -16 dB) nên khuếch đại thêm
-  const SOUNDS = {
-    load: 'ba-not',     // mở app
-    done: 'ba-not',     // xong cả buổi
-    ready: 'pop-doi',   // hết giờ nghỉ
-    set: 'pop',         // xong một hiệp
-    tap: 'cham'         // chuyển mục, bấm vào trâu
-  };
+  const KEY = 'vibuff-sound-off';
+  // load: mở app · done: xong cả buổi · ready: hết giờ nghỉ · set: xong một hiệp · tap: chuyển mục, bấm vào trâu
+  const SOUNDS = ['load', 'done', 'ready', 'set', 'tap'];
   const base = new URL('am-thanh/', document.currentScript.src).href;
   let ctx = null; const raw = {}, ready = {}, last = {};
   const off = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   const load = f => raw[f] ??= fetch(`${base}${f}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[f]; throw e; });
   const decode = f => ready[f] ??= load(f).then(b => ctx.decodeAudioData(b.slice(0))).then(buf => {
     // Bỏ khoảng lặng đầu file để tiếng khớp với cú bấm.
-    const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++;
+    const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .001) i++;
     return { buf, from: i < d.length ? i / buf.sampleRate : 0 };
   }).catch(e => { delete ready[f]; throw e; });
-  const preload = () => Object.values(SOUNDS).forEach(f => load(f).catch(() => {}));
+  const preload = () => SOUNDS.forEach(f => load(f).catch(() => {}));
 
   function wake() {
     if (off()) return Promise.resolve(false);
@@ -30,14 +25,13 @@
   }
   // Mở khóa âm thanh rồi phát. Chậm quá 0,6 giây (đang chờ cú chạm đầu tiên, mạng yếu) thì bỏ qua, không phát tiếng trễ.
   async function tap(name) {
-    const t0 = Date.now(), f = SOUNDS[name];
+    const t0 = Date.now();
     try {
-      if (!f || !await wake()) return false;
-      const { buf, from } = await decode(f);
+      if (!SOUNDS.includes(name) || !await wake()) return false;
+      const { buf, from } = await decode(name);
       if (off() || Date.now() - t0 > 600 || Date.now() - (last[name] || 0) < 200) return false;
       last[name] = Date.now();
-      const n = ctx.createBufferSource(), g = ctx.createGain(); n.buffer = buf; g.gain.value = GAIN;
-      n.connect(g).connect(ctx.destination); n.start(0, from); return true;
+      const n = ctx.createBufferSource(); n.buffer = buf; n.connect(ctx.destination); n.start(0, from); return true;
     } catch (e) { return false; }
   }
   if (!off()) preload();
