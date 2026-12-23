@@ -12,9 +12,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Vibuff" />
   <title>Vibuff · Your fitness space</title>
-  <link rel="stylesheet" href="scrollcraft/scrollcraft.app.css?v=7.6.1" />
-  <link rel="stylesheet" href="styles.css?v=7.6.1" />
-  <link rel="stylesheet" href="scroll.css?v=7.6.1" />
+  <link rel="preload" href="linh-vat/dong-nang-ta.webp" as="image" />
+  <link rel="stylesheet" href="scrollcraft/scrollcraft.app.css?v=7.7.0" />
+  <link rel="stylesheet" href="styles.css?v=7.7.0" />
+  <link rel="stylesheet" href="scroll.css?v=7.7.0" />
   <style>
     /* Màn hình mở app: câu động lực hiện từng chữ. Nằm ngoài #app để app tải ngay bên dưới. */
     .vf-splash{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:32px 28px calc(32px + env(safe-area-inset-bottom));background:radial-gradient(90% 46% at 82% -6%,#1c5a4180 0%,#1c5a4100 100%),#0a1210;color:#f0fff6;cursor:pointer;transition:opacity .32s ease-out,transform .32s ease-out}
@@ -22,18 +23,21 @@
     .vf-splash>*{width:100%;max-width:620px;margin-inline:auto}
     .vf-splash-brand{display:flex;align-items:center;gap:10px;font:800 17px/1 Manrope,'Be Vietnam Pro',sans-serif;letter-spacing:-.03em}
     .vf-splash-brand svg{width:34px;height:34px}.vf-splash-brand b{color:#36f58c}
-    .vf-splash-say{margin:0;font:800 clamp(38px,11.5vw,68px)/1.2 Manrope,'Be Vietnam Pro',sans-serif;letter-spacing:-.04em;text-wrap:balance}
+    .vf-splash-say{margin:0 auto;font:800 clamp(38px,11.5vw,68px)/1.2 Manrope,'Be Vietnam Pro',sans-serif;letter-spacing:-.04em;text-wrap:balance}
     .vf-splash-say span{display:inline-block;opacity:0;transform:translateY(.45em);animation:vfWord .5s cubic-bezier(.2,.8,.3,1) forwards;animation-delay:calc(var(--i)*70ms)}
     .vf-splash-say .hi{color:#36f58c}
+    .vf-splash-trau{height:min(24vh,190px);width:auto!important;aspect-ratio:249/270;margin-inline:max(0px,calc((100% - 620px)/2)) auto;background:url(linh-vat/dong-nang-ta.webp) 100% 0/1700% 100% no-repeat;animation:vfLift 1.8s infinite}
     .vf-splash-bar{height:4px;border-radius:9px;background:#1c3529;overflow:hidden}
     .vf-splash-bar i{display:block;height:100%;width:35%;border-radius:9px;background:#36f58c;animation:vfSlide 1.2s ease-in-out infinite}
     @keyframes vfWord{to{opacity:1;transform:none}}
+    @keyframes vfLift{0%{background-position-x:0;animation-timing-function:step-end}4%{background-position-x:0;animation-timing-function:steps(16)}32%{background-position-x:100%;animation-timing-function:step-end}56%{background-position-x:100%;animation-timing-function:steps(16)}90%,100%{background-position-x:0}}
     @keyframes vfSlide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
-    @media (prefers-reduced-motion:reduce){.vf-splash-say span{animation:none;opacity:1;transform:none}.vf-splash-bar i{animation:none;width:100%;opacity:.5}.vf-splash{transition:none}}
+    @media (prefers-reduced-motion:reduce){.vf-splash-say span{animation:none;opacity:1;transform:none}.vf-splash-bar i{animation:none;width:100%;opacity:.5}.vf-splash-trau{animation:none}.vf-splash{transition:none}}
   </style></head>
 <body>
   <div id="vf-splash" class="vf-splash" role="status" aria-label="Đang mở Vibuff">
     <div class="vf-splash-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#36f58c"/><path d="M17 17h9.5L32 36.5 37.5 17H47L36.5 48h-9z" fill="#04120a"/></svg><span>VI<b>BUFF</b></span></div>
+    <div class="vf-splash-trau" aria-hidden="true"></div>
     <p class="vf-splash-say" id="vf-say">Mở app lên là bạn đã thành công rồi.</p>
     <div class="vf-splash-bar" aria-hidden="true"><i></i></div>
   </div>
@@ -60,8 +64,8 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
   <script src="/vibuff/shop-config.js"></script>
-  <script src="scrollcraft/scrollcraft.js?v=7.6.1"></script>
-  <script src="scroll.js?v=7.6.1"></script>
-  <script src="app.js?v=7.6.1"></script>
+  <script src="scrollcraft/scrollcraft.js?v=7.7.0"></script>
+  <script src="scroll.js?v=7.7.0"></script>
+  <script src="app.js?v=7.7.0"></script>
 </body>
 </html>
