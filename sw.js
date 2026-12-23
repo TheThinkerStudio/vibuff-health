@@ -2,7 +2,7 @@
    Chỉ lo phần vỏ app cùng nguồn (HTML/CSS/JS/ảnh): lấy mạng trước, mất mạng thì dùng bản đã lưu.
    Không bao giờ lưu yêu cầu tới Supabase hay trang khác, nên dữ liệu cá nhân không nằm trong cache. */
 const CACHE = 'vitalfit-shell-v7.7.0';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './favicon.svg', './icon-192.png', './linh-vat/trau-nang-ta.webp'];
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './favicon.svg', './icon-192.png', './linh-vat/dong-nang-ta.webp'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
