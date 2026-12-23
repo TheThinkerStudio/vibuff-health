@@ -771,30 +771,31 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(prefers-reduced-motion:no-preference){.v75-buy::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-100%);animation:v75shine .9s .7s ease-out 1}}
 @keyframes v75shine{to{transform:translateX(100%)}}
 
-/* ===== V7.7 · Linh vật trâu cử động: mỗi động tác là dải 4 khung, đổi khung bằng background-position ===== */
-.v77-trau{flex:none;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.v77-a{display:block;height:116px;background:0 0/400% 100% no-repeat;transform-origin:50% 100%}
-.v77-a.nang-ta{aspect-ratio:333/360;background-image:url(linh-vat/dong-nang-ta.webp)}.v77-a.an-com{aspect-ratio:258/360;background-image:url(linh-vat/dong-an-com.webp)}.v77-a.do-tay{aspect-ratio:304/360;background-image:url(linh-vat/dong-do-tay.webp)}.v77-a.mua-sam{aspect-ratio:323/360;background-image:url(linh-vat/dong-mua-sam.webp)}.v77-a.uong-nuoc{aspect-ratio:263/360;background-image:url(linh-vat/dong-uong-nuoc.webp)}.v77-a.an-mung{aspect-ratio:274/360;background-image:url(linh-vat/dong-an-mung.webp)}
-.v77-a.chao{aspect-ratio:323/360;background-image:url(linh-vat/dong-mua-sam.webp)}
-.v77-a.an-mung{background-position-x:100%}.v77-a.nang-ta{background-position-x:100%}.v77-a.do-tay{background-position-x:100%}
-.v77-trau.big{display:block;margin:4px auto 10px}.v77-trau.big .v77-a{height:min(230px,30vh)}
-/* Trâu đứng ở góc phải đầu trang, chân chạm mép thẻ đầu tiên, không làm trang dài thêm. */
-.v77-bar{position:relative}.v77-bar>.v77-trau{align-self:flex-end;margin:-14px 0 -20px;position:relative;z-index:1}.v77-bar>.v77-trau .v77-a{height:100px}
-.v77-say{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0}
-.v77-say p{position:relative;flex:1;margin:0!important;padding:11px 14px;border-radius:14px;background:#1b2b25;color:var(--ink);font-size:14px;line-height:1.5;text-align:left}
-.v77-say p::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:inherit;transform:rotate(45deg);border-radius:2px}
+/* ===== V7.7 · Linh vật trâu cử động =====
+   Mỗi động tác là một dải khung hình; steps() chạy qua từng khung, step-end giữ nguyên tư thế. Trâu chỉ trang trí, không chặn cú chạm. */
+.v77-trau{flex:none;display:block;pointer-events:none;transform-origin:50% 100%}
+.v77-a{display:block;height:72px;background-repeat:no-repeat;background-position:0 0}
+.v77-a.nang-ta{aspect-ratio:249/270;background-image:url(linh-vat/dong-nang-ta.webp);background-size:1700% 100%}
+.v77-a.an-com{aspect-ratio:139/190;background-image:url(linh-vat/dong-an-com.webp);background-size:1500% 100%}
+.v77-a.do-tay{aspect-ratio:158/190;background-image:url(linh-vat/dong-do-tay.webp);background-size:1500% 100%}
+.v77-a.mua-sam{aspect-ratio:180/190;background-image:url(linh-vat/dong-mua-sam.webp);background-size:1700% 100%}
+.v77-a.uong-nuoc{aspect-ratio:137/190;background-image:url(linh-vat/dong-uong-nuoc.webp);background-size:1700% 100%}
+.v77-a.an-mung{aspect-ratio:182/260;background-image:url(linh-vat/dong-an-mung.webp);background-size:1700% 100%}
+.v77-a.nang-ta,.v77-a.do-tay,.v77-a.an-mung{background-position-x:100%}
+.v77-trau.big{width:max-content;margin:2px auto 8px}.v77-trau.big .v77-a{height:124px}
+/* Đứng ở góc phải đầu trang, trong khoảng trống sẵn có nên không đẩy nội dung xuống. */
+.v77-bar{position:relative}.v77-bar>.v77-trau{position:relative;z-index:1;align-self:flex-end;margin:-22px 0 -18px}
+.v77-say{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0}.v77-say p{flex:1;margin:0!important;text-align:left}
 @media(prefers-reduced-motion:no-preference){
- .v77-a.nang-ta{animation:v77lift 2.6s step-end infinite}.v77-a.an-com{animation:v77eat 3.2s step-end infinite,v77chew 3.2s ease-in-out infinite}
- .v77-a.do-tay{animation:v77flex 3s step-end infinite}.v77-a.mua-sam,.v77-a.chao{animation:v77wave 2s step-end infinite}
- .v77-a.uong-nuoc{animation:v77drink 4s step-end infinite}.v77-a.an-mung{animation:v77cheer 1.6s step-end infinite,v77jump 1.6s ease-in-out infinite}
- .v77-trau.hop{animation:v77hop .55s cubic-bezier(.3,.7,.3,1);transform-origin:50% 100%}
+ .v77-trau{animation:v77breathe 2.4s ease-in-out infinite}.v77-trau.big{animation:v77jump 1.8s ease-in-out infinite}
+ .v77-a.nang-ta{animation:v77lift 2.6s infinite}.v77-a.an-com{animation:v77eat 3.4s infinite}.v77-a.do-tay{animation:v77flex 3s infinite}
+ .v77-a.mua-sam{animation:v77wave 1.5s infinite}.v77-a.uong-nuoc{animation:v77drink 4.4s infinite}.v77-a.an-mung{animation:v77cheer 1.8s infinite}
 }
-@keyframes v77lift{0%,100%{background-position-x:0}24%{background-position-x:33.333%}33%{background-position-x:66.667%}48%{background-position-x:100%}80%{background-position-x:33.333%}88%{background-position-x:0}}
-@keyframes v77eat{0%,100%{background-position-x:0}18%{background-position-x:33.333%}34%{background-position-x:66.667%}48%{background-position-x:100%}}
-@keyframes v77chew{0%,50%,62%,74%,86%,100%{transform:none}56%,68%,80%{transform:scale(1.015,.975)}}
-@keyframes v77flex{0%,100%{background-position-x:0}20%{background-position-x:33.333%}32%{background-position-x:66.667%}50%{background-position-x:100%}86%{background-position-x:33.333%}}
-@keyframes v77wave{0%,28%,56%,100%{background-position-x:0}14%,42%{background-position-x:33.333%}70%{background-position-x:100%}}
-@keyframes v77drink{0%,100%{background-position-x:0}25%{background-position-x:33.333%}36%{background-position-x:66.667%}68%{background-position-x:100%}}
-@keyframes v77cheer{0%,100%{background-position-x:0}18%{background-position-x:33.333%}28%{background-position-x:66.667%}60%{background-position-x:100%}}
-@keyframes v77jump{0%,18%,56%,100%{transform:none}38%{transform:translateY(-9%)}}
-@keyframes v77hop{0%{transform:none}20%{transform:scale(1.08,.88)}50%{transform:translateY(-12px) scale(.95,1.07)}80%{transform:scale(1.04,.96)}100%{transform:none}}
+@keyframes v77breathe{50%{transform:scale(1.012,.98)}}
+@keyframes v77jump{0%,12%,62%,100%{transform:none}36%{transform:translateY(-8%)}}
+@keyframes v77lift{0%{background-position-x:0;animation-timing-function:step-end}8%{background-position-x:0;animation-timing-function:steps(16)}34%{background-position-x:100%;animation-timing-function:step-end}56%{background-position-x:100%;animation-timing-function:steps(16)}86%,100%{background-position-x:0}}
+@keyframes v77flex{0%{background-position-x:0;animation-timing-function:step-end}6%{background-position-x:0;animation-timing-function:steps(14)}30%{background-position-x:100%;animation-timing-function:step-end}64%{background-position-x:100%;animation-timing-function:steps(14)}90%,100%{background-position-x:0}}
+@keyframes v77wave{0%{background-position-x:0;animation-timing-function:step-end}4%{background-position-x:0;animation-timing-function:steps(16)}46%{background-position-x:100%;animation-timing-function:step-end}54%{background-position-x:100%;animation-timing-function:steps(16)}96%,100%{background-position-x:0}}
+@keyframes v77drink{0%{background-position-x:0;animation-timing-function:step-end}10%{background-position-x:0;animation-timing-function:steps(16)}32%{background-position-x:100%;animation-timing-function:step-end}66%{background-position-x:100%;animation-timing-function:steps(16)}88%,100%{background-position-x:0}}
+@keyframes v77cheer{0%{background-position-x:0;animation-timing-function:step-end}2%{background-position-x:0;animation-timing-function:steps(16)}34%{background-position-x:100%;animation-timing-function:step-end}60%{background-position-x:100%;animation-timing-function:steps(16)}92%,100%{background-position-x:0}}
+@keyframes v77eat{0%{background-position-x:0.000%;animation-timing-function:step-end}8%{background-position-x:0.000%;animation-timing-function:steps(8)}30%{background-position-x:57.143%;animation-timing-function:step-end}36%{background-position-x:57.143%;animation-timing-function:steps(4)}46%{background-position-x:85.714%;animation-timing-function:step-end}80%{background-position-x:85.714%;animation-timing-function:steps(2)}88%{background-position-x:100.000%;animation-timing-function:step-end}100%{background-position-x:100%}}
