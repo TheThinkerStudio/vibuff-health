@@ -185,7 +185,7 @@ function demoSeed(){
   const workoutEntries=[1,2,3,5,7,8,10,12,14,15,17,19].map((v,i)=>({id:makeId(),user_id:'demo-user',logged_on:daysAgo(v),exercise:['Lat Pulldown','Machine Chest Press','Goblet Squat','Cable Row'][i%4],program_day:(i%6)+1,sets:3,reps:12,weight_kg:25+(i%5)*5,minutes:50,note:''}));
   const wellness=[0,1,2,3,4,5].map((v,i)=>({id:makeId(),user_id:'demo-user',logged_on:daysAgo(v),sleep_hours:Number((6.5+(i%3)*.4).toFixed(1)),water_ml:1900+i*120,steps:6200+i*400,mood:'Tốt'}));
   const nutrition=[{id:makeId(),user_id:'demo-user',logged_on:today(),food_name:'Cơm + ức gà + rau',meal_type:'Trưa',calories:620,protein_g:48,carbs_g:70,fat_g:15}];
-  return {profile:{user_id:'demo-user',display_name:'Minh Anh',height_cm:175,target_weight_kg:73,goal:'V-Taper & giảm mỡ',share_with_coach:false},body_measurements:measurements,workout_entries:workoutEntries,nutrition_entries:nutrition,wellness_entries:wellness};
+  return {profile:{user_id:'demo-user',display_name:'Minh Anh',age_years:24,height_cm:175,target_weight_kg:73,goal:'V-Taper & giảm mỡ',share_with_coach:false},body_measurements:measurements,workout_entries:workoutEntries,nutrition_entries:nutrition,wellness_entries:wellness};
 }
 function loadDemo(){
   let d=null;try{d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null')}catch{}
@@ -327,6 +327,7 @@ async function handleDelete(table,id){
  if(!window.confirm('Xóa mục này khỏi nhật ký? Thao tác không thể hoàn tác.'))return;
  if(state.mode==='demo'){state.records[table]=state.records[table].filter(x=>String(x.id)!==String(id));saveDemo()}
  else {await tableDelete(table,id);state.records[table]=state.records[table].filter(x=>String(x.id)!==String(id))}
+ if(table==='nutrition_entries')v81drop(id);
  toast('Đã xóa bản ghi.');render();
 }
 async function toggleSharing(value){
@@ -360,7 +361,7 @@ document.addEventListener('click',async e=>{
   else if(what==='export')downloadData();
   else if(what==='delete')await handleDelete(action.dataset.table,action.dataset.id);
   else if(what==='refresh-coach'){await reloadCoach();render();toast('Đã cập nhật danh sách được chia sẻ.')}
-  else if(what==='reset-demo'){if(window.confirm('Xóa toàn bộ dữ liệu demo và tạo lại dữ liệu mẫu?')){localStorage.removeItem(DEMO_KEY);loadDemo();render();toast('Đã làm mới dữ liệu demo.')}}
+  else if(what==='reset-demo'){if(window.confirm('Xóa toàn bộ dữ liệu demo và tạo lại dữ liệu mẫu?')){v81wipe();localStorage.removeItem(DEMO_KEY);loadDemo();render();toast('Đã làm mới dữ liệu demo.')}}
  }catch(err){toast(errMsg(err),true)}
 });
 document.addEventListener('change',async e=>{
@@ -1040,10 +1041,10 @@ async function v47wipe(){
  const typed=window.prompt(`Xóa vĩnh viễn toàn bộ nhật ký của bạn?\nGõ ${V47delKey} để xác nhận.`);
  if(typed==null)return;
  if(typed.trim().toUpperCase()!==V47delKey){toast(`Chưa xóa: cần gõ đúng ${V47delKey}.`,true);return}
- if(state.mode==='demo'){TABLES.forEach(t=>state.records[t]=[]);saveDemo();render();toast('Đã xóa toàn bộ dữ liệu demo.');return}
+ if(state.mode==='demo'){v81wipe();TABLES.forEach(t=>state.records[t]=[]);saveDemo();render();toast('Đã xóa toàn bộ dữ liệu demo.');return}
  const tk=await token(),uid=encodeURIComponent(state.user.id);
  for(const t of TABLES)await request(`${BASE}/rest/v1/${t}?user_id=eq.${uid}`,'DELETE',null,tk);
- TABLES.forEach(t=>state.records[t]=[]);render();toast('Đã xóa toàn bộ nhật ký của bạn.')}
+ v81wipe();TABLES.forEach(t=>state.records[t]=[]);render();toast('Đã xóa toàn bộ nhật ký của bạn.')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-v47-wipe]'))v47wipe().catch(err=>toast(errMsg(err),true))});
 
 // ===== V4.8 · Bỏ trang Sức khỏe (phục hồi): chỉ còn ghi chú uống đủ nước, ngủ đủ giờ dưới phần tập + hướng dẫn cài app =====
@@ -1091,7 +1092,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&state.v48guide){state.v48gui
 // Buổi đang dở lưu trong localStorage của thiết bị, tải lại trang vẫn tập tiếp được.
 const V51={s:null,open:false,tick:null,video:false,confirm:false,saving:false};
 function v51key(){return `vitalfit-v51-session-${state.user?.id||'x'}`}
-function v51load(){if(V51.s&&V51.s.uid===state.user?.id)return V51.s;V51.s=null;try{const s=JSON.parse(localStorage.getItem(v51key())||'null');if(s&&s.day===today()&&s.uid===state.user?.id)V51.s=s;else if(s?.home&&s.uid===state.user?.id&&s.items.some(x=>!x.saved&&x.done.length))v73rescue(s);else localStorage.removeItem(v51key())}catch(e){}return V51.s}
+function v51load(){if(V51.s&&V51.s.day===today()&&V51.s.uid===state.user?.id)return V51.s;V51.s=null;try{const s=JSON.parse(localStorage.getItem(v51key())||'null');if(s&&s.day===today()&&s.uid===state.user?.id)V51.s=s;else if(s?.home&&s.uid===state.user?.id&&s.items.some(x=>!x.saved&&x.done.length))v73rescue(s);else localStorage.removeItem(v51key())}catch(e){}return V51.s}
 function v51store(){try{V51.s?localStorage.setItem(v51key(),JSON.stringify(V51.s)):localStorage.removeItem(v51key())}catch(e){}}
 function v51kind(title){return V3ex[title]?.[2]||'push'}
 function v51isTime(k){return k==='walk'||k==='core'}
@@ -1164,7 +1165,7 @@ document.addEventListener('click',async e=>{
  if(a==='skip'){const x=s.items[s.i];if(x.done.length){V51.saving=true;await v51save(x,s);V51.saving=false}x.skipped=true;delete x.cur;const nx=v51nextIndex(s,s.i+1);if(nx<0){await v51end();return}s.i=nx;V51.video=false;s.phase='work';v51store();v51draw();return}
  if(a==='swap'){const x=s.items[s.i],alt=alternatives[x.base];if(!alt)return;const key=`${state.user?.id}|${V3.day}|${state.programDay}|${x.base}`;const toAlt=x.title===x.base;V3.drafts[key]={...(V3.drafts[key]||{}),alternative:toAlt};const nx=v51item(x.base,{sets:x.sets,reps:x.reps,cardio:x.reps});nx.title=toAlt?alt[0]:x.base;nx.kind=v51kind(nx.title);nx.sets=x.sets;nx.reps=x.reps;nx.w=n(v51last(nx.title)?.weight_kg)??0;nx.saved=false;s.items[s.i]=nx;V51.video=false;v51store();v51draw();return}
  if(a==='retry'){await v51end();return}
- if(a==='finish'){V51.s=null;v51store();state.page='workouts';v51hide();window.scrollTo(0,0);toast('Đã lưu buổi tập. Làm tốt lắm!');return}
+ if(a==='finish'){if(s.items.some(x=>x.saveErr)){toast('Còn bài chưa lưu. Hãy chọn Lưu lại.',true);return}V51.s=null;v51store();state.page='workouts';v51hide();window.scrollTo(0,0);toast('Đã lưu buổi tập. Làm tốt lắm!');return}
 });
 document.addEventListener('change',e=>{const inp=e.target.closest?.('#v51-root [data-v51-in]');if(!inp)return;const s=V51.s,x=s.items[s.i],c=x.cur??={w:x.w,r:x.reps},v=Number(String(inp.value).replace(',','.'));if(Number.isFinite(v))c[inp.dataset.v51In]=Math.min(Number(inp.dataset.max),Math.max(Number(inp.dataset.min),v));v51store();v51draw()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&V51.open&&V51.s?.phase!=='done'){V51.confirm=!V51.confirm;v51draw()}});
@@ -1196,9 +1197,9 @@ async function v52deleteAccount(){
  const typed=window.prompt(`Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu?\nEmail này sẽ không đăng nhập được nữa, không thể hoàn tác.\nNên bấm "Tải dữ liệu" trước. Gõ ${V52delKey} để xác nhận.`);
  if(typed==null)return;
  if(typed.trim().toUpperCase()!==V52delKey){toast(`Chưa xóa: cần gõ đúng ${V52delKey}.`,true);return}
- if(state.mode==='demo'){localStorage.removeItem(DEMO_KEY);await logout();toast('Đã xóa tài khoản demo.');return}
+ if(state.mode==='demo'){v81wipe();localStorage.removeItem(DEMO_KEY);await logout();toast('Đã xóa tài khoản demo.');return}
  await request(`${BASE}/rest/v1/rpc/delete_my_account`,'POST',{},await token());
- await logout();toast('Đã xóa tài khoản và toàn bộ dữ liệu của bạn.')}
+ v81wipe();await logout();toast('Đã xóa tài khoản và toàn bộ dữ liệu của bạn.')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-v52-delacc]'))v52deleteAccount().catch(err=>toast('Chưa xóa được tài khoản: '+errMsg(err),true))});
 
 // ===== V5.3 · Ăn uống tinh gọn: chạm một món Việt làm sẵn là ghi xong, nhật ký theo bữa =====
@@ -1258,8 +1259,8 @@ function v53picker(){const {cats,items}=v53list(),d=v53day();
  <details class="v53-manual" ${V53.manual?'open':''}><summary>Món khác, tự nhập calo</summary><form id="v53-form" class="v53-mform"><input name="food_name" required minlength="2" maxlength="150" placeholder="Tên món"><input name="calories" type="number" inputmode="decimal" min="0" max="15000" step="1" placeholder="Kcal" required><input name="protein_g" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="Đạm (g)"><button class="btn btn-primary" type="submit">Lưu</button></form></details>
  <p class="form-note">Số calo là ước tính trung bình cho 1 phần ở quán; mỗi nơi nấu lệch khoảng 20–30%.</p></section>`}
 nutritionPage=function(){if(!V53.meal)V53.meal=v53autoMeal();return `${pageHeader('Ăn uống','Chạm món đã ăn, app tự cộng calo và đạm.')}<div class="v53-wrap"><div class="v53-col">${v53summary()}${v53log()}</div>${v53picker()}</div>`};
-async function v53insert(payload){if(state.mode==='demo'){state.records.nutrition_entries.unshift({...payload,id:makeId(),created_at:new Date().toISOString()});saveDemo();return}
- const r=await tableInsert('nutrition_entries',payload);if(!r?.length)throw Error('Chưa nhận được bản ghi từ máy chủ.');state.records.nutrition_entries.unshift(...r)}
+async function v53insert(payload){if(state.mode==='demo'){state.records.nutrition_entries.unshift({...payload,id:makeId(),created_at:new Date().toISOString()});saveDemo();return state.records.nutrition_entries[0]}
+ const r=await tableInsert('nutrition_entries',payload);if(!r?.length)throw Error('Chưa nhận được bản ghi từ máy chủ.');state.records.nutrition_entries.unshift(...r);return r[0]}
 async function v53add(i){if(V53.busy)return;const f=V53foods[i],p=V53.portion;if(!f)return;V53.busy=true;
  const payload={user_id:state.user.id,logged_on:v53day(),meal_type:V53.meal,food_name:(p===1?'':v53portionLabel(p)+' × ')+f[1],calories:Math.round(f[3]*p),protein_g:Math.round(f[4]*p*10)/10,carbs_g:Math.round(f[5]*p*10)/10,fat_g:Math.round(f[6]*p*10)/10};
  try{await v53insert(payload);render();toast(`Đã thêm ${payload.food_name} vào bữa ${V53.meal} (${payload.calories} kcal).`)}catch(err){toast(errMsg(err),true)}finally{V53.busy=false}}
@@ -1275,7 +1276,7 @@ document.addEventListener('input',e=>{if(e.target.matches?.('[data-v53-q]')){V53
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('v53-manual'))V53.manual=e.target.open},true);
 document.addEventListener('submit',async e=>{if(e.target.id!=='v53-form')return;e.preventDefault();e.stopImmediatePropagation();const f=e.target,b=f.querySelector('button');
  const kc=n(f.calories.value),pr=n(f.protein_g.value);if(kc===null){toast('Nhập số kcal.',true);return}b.disabled=true;
- try{await v53insert({user_id:state.user.id,logged_on:v53day(),meal_type:V53.meal,food_name:f.food_name.value.trim(),calories:kc,protein_g:pr,carbs_g:null,fat_g:null});V53.manual=false;render();toast('Đã lưu món.')}catch(err){toast(errMsg(err),true);b.disabled=false}},true);
+ try{const rec=await v53insert({user_id:state.user.id,logged_on:v53day(),meal_type:V53.meal,food_name:f.food_name.value.trim(),calories:kc,protein_g:pr,carbs_g:null,fat_g:null}),pic=V81.photo?.url,kept=pic?await v81put(rec.id,pic):true;v81clearForm();V53.manual=false;if(pic)V6.fold['meal-'+V53.meal]=true;render();toast(!kept?'Đã lưu món, nhưng máy này không giữ được ảnh.':pic?'Đã lưu món kèm ảnh.':'Đã lưu món.',!kept)}catch(err){toast(errMsg(err),true);b.disabled=false}},true);
 
 // ===== V6 · Làm gọn giao diện: chuỗi ngày kiểu Duolingo, phân tầng Tập luyện, mô hình cơ thể 2D =====
 // Chỉ đổi cách trình bày: đọc lại HTML các lớp trước rồi sắp xếp, gom vào các mục thu gọn. Không đổi bảng Supabase hay cách lưu.
@@ -1874,7 +1875,7 @@ v53log=function(){const d=v53day(),rows=(state.records.nutrition_entries||[]).fi
  const meal=m=>{const rs=rows.filter(r=>r.meal_type===m),sum=k=>rs.reduce((a,r)=>a+(n(r[k])||0),0),k='meal-'+m,name=esc(m);
   const add=V53meals.includes(m)?`<button type="button" class="v75-add" data-v53-meal="${name}" aria-label="Thêm món vào bữa ${name}">${I('plus','sm')}</button>`:'';
   if(!rs.length)return `<div class="v75-meal none"><div class="v75-mealrow"><b>${name}</b><small>Chưa ghi</small></div>${add}</div>`;
-  return `<div class="v75-meal"><details data-v6-fold="${esc(k)}" ${v6isOpen(k,false)?'open':''}><summary class="v75-mealrow"><b>${name}</b><small>${rs.length} món · ${nf(sum('protein_g'),0)} g đạm</small><strong>${nf(sum('calories'),0)} kcal</strong>${I('chevronDown','sm v6-caret')}</summary><ul>${rs.map(r=>`<li><div><span>${esc(r.food_name)}</span><small>${nf(r.calories,0)} kcal · ${nf(r.protein_g,0)} g đạm</small></div>${del('nutrition_entries',r.id)}</li>`).join('')}</ul></details>${add}</div>`};
+  return `<div class="v75-meal"><details data-v6-fold="${esc(k)}" ${v6isOpen(k,false)?'open':''}><summary class="v75-mealrow"><b>${name}</b><small>${rs.length} món · ${nf(sum('protein_g'),0)} g đạm</small><strong>${nf(sum('calories'),0)} kcal</strong>${I('chevronDown','sm v6-caret')}</summary><ul>${rs.map(r=>`<li><div><span>${esc(r.food_name)}</span><small>${nf(r.calories,0)} kcal · ${nf(r.protein_g,0)} g đạm</small></div>${v81thumb(r)}${del('nutrition_entries',r.id)}</li>`).join('')}</ul></details>${add}</div>`};
  return `<section class="card v53-log v75-log"><div class="v53-dayrow"><button type="button" class="v51-icon" data-v53-day="-1" aria-label="Ngày trước">‹</button><div><b>${d===today()?'Hôm nay':v4dayLabel(d)}</b><small>Nhật ký ăn uống</small></div><button type="button" class="v51-icon" data-v53-day="1" aria-label="Ngày sau" ${d>=today()?'disabled':''}>›</button></div>${groups.map(meal).join('')}</section>`};
 
 // ---------- Cơ thể: số đo của bạn đặt cạnh mức tiêu chuẩn ----------
@@ -2043,7 +2044,7 @@ const v79total=()=>`${nf(V79.items.reduce((a,x)=>a+v79kcal(x),0),0)} kcal · ${n
 const v79note=()=>'Ảnh không cho biết hết lượng dầu, đường và phần bị che, nên calo chỉ là ước lượng.';
 function v79draw(){const p=V79.phase,head=t=>`<header><h2 id="v79-title">${t}</h2><button type="button" class="v79-x" data-v79="close" aria-label="Đóng">${I('close','sm')}</button></header>`,pic=V79.img?`<img class="v79-pic" src="${V79.img}" alt="Ảnh món bạn vừa chọn">`:'';
  const acts=(a,b='')=>`<footer>${a}${b}</footer>`,again='<button type="button" class="btn btn-ghost" data-v79="pick">Chọn ảnh khác</button>';let h='';
- if(p==='ask')h=head('Trước khi chụp')+`<ul class="v79-ask"><li>Ảnh được gửi tới <b>AI của Google (Gemini, gói miễn phí)</b> để nhận ra món ăn.</li><li>Google có thể dùng ảnh để cải thiện sản phẩm, và nhân viên của họ có thể xem ảnh.</li><li>Chỉ chụp món ăn. <b>Đừng để lộ mặt người, giấy tờ hay thông tin riêng.</b></li><li>Vibuff không lưu ảnh, chỉ lưu tên món và calo khi bạn bấm Lưu.</li></ul>`+acts('<button type="button" class="btn btn-ghost" data-v79="close">Để sau</button>','<button type="button" class="btn btn-primary" data-v79="agree">Đồng ý, chọn ảnh</button>');
+ if(p==='ask')h=head('Trước khi chụp')+`<ul class="v79-ask"><li>Ảnh được gửi tới <b>AI của Google (Gemini, gói miễn phí)</b> để nhận ra món ăn.</li><li>Google có thể dùng ảnh để cải thiện sản phẩm, và nhân viên của họ có thể xem ảnh.</li><li>Chỉ chụp món ăn. <b>Đừng để lộ mặt người, giấy tờ hay thông tin riêng.</b></li><li>Vibuff không lưu ảnh trên máy chủ, chỉ lưu tên món và calo khi bạn bấm Lưu.</li></ul>`+acts('<button type="button" class="btn btn-ghost" data-v79="close">Để sau</button>','<button type="button" class="btn btn-primary" data-v79="agree">Đồng ý, chọn ảnh</button>');
  else if(p==='wait')h=head('Đang nhận món')+pic+'<div class="v79-wait" role="status"><i></i><p>AI đang xem ảnh, thường mất vài giây.</p></div>'+acts('<button type="button" class="btn btn-ghost" data-v79="close">Hủy</button>');
  else if(p==='error')h=head('Chưa nhận được món')+pic+`<p class="v79-err" role="alert">${esc(V79.err)}</p>`+acts('<button type="button" class="btn btn-ghost" data-v79="close">Đóng</button>','<button type="button" class="btn btn-primary" data-v79="pick">Chọn ảnh khác</button>');
  else if(p==='result')h=head(V79.items.length?'Kiểm tra lại món':'Chưa có món nào')+(v79demo()?'<p class="v79-demo">Bản xem thử: đây là kết quả mẫu, chưa phải AI đọc ảnh của bạn.</p>':'')+pic
@@ -2069,9 +2070,11 @@ v79file.addEventListener('change',()=>{const f=v79file.files?.[0];v79file.value=
 async function v79save(btn){if(V79.busy)return;const fail=t=>{V79.err=t;const e=v79dlg.querySelector('[data-v79-err]');if(e){e.textContent=t;e.hidden=false}};
  if(V79.items.some(x=>x.name.trim().length<2)){fail('Có món chưa có tên. Nhập tên hoặc bỏ món đó đi.');return}
  V79.busy=true;btn.disabled=true;btn.textContent='Đang lưu…';let done=0,kcal=0;const meal=V79.meal,uid=state.user.id;
+ const pic=V81.ai?V79.img:'';
  try{while(V79.items.length){const x=V79.items[0],p=x.portion,k=v79kcal(x);
-   await v53insert({user_id:uid,logged_on:V79.day,meal_type:meal,food_name:((p===1?'':v53portionLabel(p)+' × ')+x.name.trim()).slice(0,150),calories:k,protein_g:v79r1((x.base[1]||0)*p),carbs_g:x.base[2]==null?null:v79r1(x.base[2]*p),fat_g:x.base[3]==null?null:v79r1(x.base[3]*p)});
-   V79.items.shift();done++;kcal+=k}
+   const rec=await v53insert({user_id:uid,logged_on:V79.day,meal_type:meal,food_name:((p===1?'':v53portionLabel(p)+' × ')+x.name.trim()).slice(0,150),calories:k,protein_g:v79r1((x.base[1]||0)*p),carbs_g:x.base[2]==null?null:v79r1(x.base[2]*p),fat_g:x.base[3]==null?null:v79r1(x.base[3]*p)});
+   if(pic)await v81put(rec.id,pic);V79.items.shift();done++;kcal+=k}
+  if(pic){v81clearForm();V53.manual=false;V6.fold['meal-'+meal]=true}
   v79close();render();toast(`Đã lưu ${done} món vào bữa ${meal} (${nf(kcal,0)} kcal).`)}
  catch(err){V79.err=(done?`Đã lưu ${done} món, còn lại chưa lưu được. `:'')+errMsg(err);if(done)render();if(V79.phase)v79draw()}finally{V79.busy=false}}
 
@@ -2089,6 +2092,80 @@ v79dlg.addEventListener('change',e=>{const li=e.target.closest('.v79-item'),x=li
  if(e.target.matches('[data-v79-name]')){const f=v79find(e.target.value);x.name=f?f[1]:e.target.value.trim();if(f){x.src='app';x.unit=f[2];x.base=f.slice(3,7)}else{x.src='me';x.unit=''}e.target.value=x.name;v79sync(li,x)}
  // Sửa tổng calo của món thì đạm, bột đường, béo đổi theo cùng tỉ lệ.
  else if(e.target.matches('[data-v79-kcal]')){const k=Math.min(15000,Math.max(0,n(e.target.value)||0)),old=v79kcal(x);if(k!==old){x.base=old>0?x.base.map(v=>v==null?null:v*k/old):[k/x.portion,...x.base.slice(1)];x.src='me';x.unit=''}v79sync(li,x)}});
+
+// ===== V8.1 · Giao diện mới (ui.css), cơ thể 3D thấy từng sợi cơ, ảnh món trong phần tự nhập =====
+const V81={ver:(document.currentScript?.src||'').split('?')[1]||'',lib:null,fail:false,view:{},angle:{},zoom:{},info:{},photo:null,draft:{},ai:false,keys:null,keysOf:'',cache:new Map(),seq:0};
+
+// ---------- Cơ thể 3D: thay hình khối 2D ở phần mục tiêu và phần so sánh. Máy không chạy được 3D thì dùng lại hình 2D. ----------
+const V81tint={up:[.03,.62,.22,.72],down:[.95,.36,.03,.72],heat:[1,.42,.02,1]};
+const v81front=m=>V6anchor.front.some(a=>a[0]===m),v81both=m=>v81front(m)&&V6anchor.back.some(a=>a[0]===m);
+function v81lib(){return V81.lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`anatomy/viewer.bundle.js${V81.ver?'?'+V81.ver:''}`;s.onload=()=>ok(window.createTarget);s.onerror=()=>{s.remove();V81.lib=null;no(Error('viewer'))};document.head.append(s)})}
+const _v81widget=v6bodyWidget;
+v6bodyWidget=function(id,info){if(V81.fail)return _v81widget(id,info);
+ const train=id==='prog'&&V6.bodyMode==='train',tint={};if(train||id==='prof')for(const m in V6M){const c=info.color(m),t=V81tint[c.cls];if(t)tint[m]=[...t.slice(0,3),t[3]*(c.op?Number(c.op):1)]}
+ V81.info[id]={tint,dim:train?.75:0};const sel=V6.sel[id]||'',opt=m=>`<option value="${m}" ${m===sel?'selected':''}>${V6M[m][0]} · ${esc(info.label(m))}</option>`;
+ return `<div class="v81-body" data-v81="${id}"><div class="v81-stage" data-v81-slot="${id}"><p role="status">Đang tải mô hình cơ thể…</p>${sel?`<div class="v81-tag"><b>${V6M[sel][0]}</b><span>${esc(info.label(sel))}</span></div>`:''}</div>
+ <div class="v81-ctrl"><button type="button" data-v81-turn="0">Trước</button><button type="button" data-v81-turn="1">Sau</button><button type="button" data-v81-zoom aria-pressed="${!!V81.zoom[id]}" ${sel?'':'disabled'}>${V81.zoom[id]?'Toàn thân':'Phóng to cơ'}</button></div>
+ <label class="v6-sel v81-pick"><span>Nhóm cơ</span><select class="select" data-v81-sel><option value="">Chạm vào cơ hoặc chọn ở đây</option>${Object.keys(V6M).map(opt).join('')}</select></label>
+ <p class="v81-src">Kéo để xoay. Dữ liệu giải phẫu: <a href="anatomy/LICENSE.txt" target="_blank" rel="noopener">BodyParts3D © DBCLS, CC BY 4.0</a>, đã chỉnh sửa.</p></div>`};
+function v81close(id){const v=V81.view[id];if(!v)return;V81.angle[id]=v.api.angle;v.api.close();v.canvas.remove();delete V81.view[id]}
+function v81pick(id,m){V6.sel[id]=m||null;if(!m)V81.zoom[id]=false;else if(!v81both(m)){const v=V81.view[id],a=v?v.api.angle:V81.angle[id]||0,seen=Math.cos(a)>0;if(seen!==v81front(m)){V81.angle[id]=v81front(m)?0:Math.PI;v?.api.turn(V81.angle[id])}}render()}
+// Khung vẽ được giữ lại và chuyển sang trang vừa vẽ lại, để không phải dựng lại mô hình sau mỗi cú chạm.
+function v81mount(){for(const id of ['prog','prof']){const slot=document.querySelector(`[data-v81-slot="${id}"]`);if(!slot||slot.closest('details:not([open])')){v81close(id);continue}
+  if(!window.createTarget){v81lib().then(v81mount).catch(v81broken);continue}
+  let v=V81.view[id];if(!v){const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Mô hình cơ 3D. Phím mũi tên trái, phải để xoay.');v=V81.view[id]={canvas,ready:false};slot.prepend(canvas);
+   try{v.api=window.createTarget(canvas,m=>v81pick(id,V6.sel[id]===m?null:m),V81.angle[id]||0,{zoom:!!V81.zoom[id],onready:()=>{v.ready=true;v.canvas.parentElement?.classList.add('ready')},onerror:v81broken})}catch(err){delete V81.view[id];v81broken(err);return}}
+  else if(v.canvas.parentElement!==slot)slot.prepend(v.canvas);
+  slot.classList.toggle('ready',v.ready);const f=V81.info[id];v.api.tint(f.tint,f.dim);v.api.paint(V6.sel[id]||'');if(v.api.zoom!==!!V81.zoom[id])v.api.focus(!!V81.zoom[id])}}
+function v81broken(err){if(V81.fail)return;console.warn('Không mở được mô hình 3D:',err);for(const id in V81.view)if(V81.view[id].api)v81close(id);V81.fail=true;render();setTimeout(()=>V81.fail=false,60000)}
+document.addEventListener('toggle',e=>{if(e.target.querySelector?.('[data-v81-slot]'))v81mount()},true);
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-v81-sel]'))v81pick(e.target.closest('[data-v81]').dataset.v81,e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v81-turn],[data-v81-zoom]');if(!b)return;const id=b.closest('[data-v81]').dataset.v81,v=V81.view[id];
+ if(b.dataset.v81Turn){V81.angle[id]=b.dataset.v81Turn==='1'?Math.PI:0;v?.api.turn(V81.angle[id]);return}
+ V81.zoom[id]=!V81.zoom[id];b.setAttribute('aria-pressed',V81.zoom[id]);b.textContent=V81.zoom[id]?'Toàn thân':'Phóng to cơ';v?.api.focus(V81.zoom[id])});
+
+// ---------- Ảnh món: chỉ nằm trong IndexedDB của máy này, không gửi lên máy chủ ----------
+const v81uid=()=>state.user?.id||'',v81key=id=>v81uid()+'|'+id;
+function v81db(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('vibuff_anh_mon',1);o.onupgradeneeded=()=>o.result.createObjectStore('anh');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const db=o.result,t=db.transaction('anh',mode),r=fn(t.objectStore('anh'));t.oncomplete=()=>{db.close();ok(r?.result)};t.onabort=t.onerror=()=>{db.close();no(t.error)}}})}
+async function v81shrink(src,max=900){const img=new Image();img.src=src;await img.decode();const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+async function v81put(id,url){const k=v81key(id);try{const u=await v81shrink(url);await v81db('readwrite',s=>s.put(u,k));V81.keys?.add(k);V81.cache.set(k,u);return true}catch(err){console.warn('Không lưu được ảnh món:',err);return false}}
+function v81drop(id){const k=v81key(id);V81.keys?.delete(k);V81.cache.delete(k);v81db('readwrite',s=>s.delete(k)).catch(()=>{})}
+function v81wipe(){const u=v81uid();if(!u)return;V81.keys=new Set();V81.cache.clear();v81db('readwrite',s=>s.delete(IDBKeyRange.bound(u+'|',u+'|\uffff'))).catch(()=>{})}
+function v81thumb(r){const k=v81key(r.id);if(!V81.keys?.has(k)||V81.keysOf!==v81uid())return '';const u=V81.cache.get(k);return `<button type="button" class="v81-thumb" data-v81-pic="${esc(r.id)}" aria-label="Xem ảnh ${esc(r.food_name)}">${u?`<img src="${u}" alt="">`:I('camera','sm')}</button>`}
+async function v81pics(){const u=v81uid();if(V81.keysOf!==u){V81.keysOf=u;V81.keys=null;V81.cache.clear();try{const ks=await v81db('readonly',s=>s.getAllKeys(IDBKeyRange.bound(u+'|',u+'|\uffff')));if(v81uid()!==u)return;V81.keys=new Set(ks);if(ks.length)render()}catch(err){V81.keys=new Set()}return}
+ const need=[...document.querySelectorAll('[data-v81-pic]')].filter(b=>!b.querySelector('img'));for(const b of need){const k=v81key(b.dataset.v81Pic);try{const url=await v81db('readonly',s=>s.get(k));if(!url||v81uid()!==u)continue;if(V81.cache.size>60)V81.cache.clear();V81.cache.set(k,url);b.innerHTML=`<img src="${url}" alt="">`}catch(err){}}}
+
+// ---------- Ô ảnh trong phần "Món khác, tự nhập calo" ----------
+const v81file=document.createElement('input');v81file.type='file';v81file.accept='image/*';v81file.hidden=true;v81file.id='v81-file';document.body.append(v81file);
+const v81canAI=()=>v79demo()||V79.ready;
+function v81photoBox(){const p=V81.photo;if(!p)return `<button type="button" class="v81-add" data-v81-act="pick">${I('camera')}<span><b>Chụp hoặc chọn ảnh món</b><small>Không bắt buộc. Ảnh chỉ lưu trên máy này.</small></span></button>`;
+ return `<div class="v81-prev"><img src="${p.url}" alt="Ảnh món bạn vừa chọn"><div><button type="button" class="btn btn-ghost btn-sm" data-v81-act="pick">Đổi ảnh</button><button type="button" class="btn btn-ghost btn-sm" data-v81-act="remove">Bỏ ảnh</button></div></div>${v81canAI()?`<button type="button" class="btn btn-ghost v81-ai" data-v81-act="ai" ${!v79demo()&&V79.left===0?'disabled':''}>${I('camera','sm')} ${!v79demo()&&V79.left===0?'Hết lượt AI hôm nay':'Để AI đoán món và calo'}</button>`:''}`}
+function v81paintBox(){const b=document.getElementById('v81-photo');if(b)b.innerHTML=v81photoBox()}
+function v81clearForm(){V81.photo=null;V81.draft={};V81.ai=false}
+const _v81nutrition=nutritionPage;
+nutritionPage=function(){return v6dom(_v81nutrition(),r=>{const f=r.querySelector('#v53-form');if(!f)return;const d=document.createElement('div');d.id='v81-photo';d.innerHTML=v81photoBox();f.prepend(d);
+ f.querySelectorAll('input[name]').forEach(i=>{const v=V81.draft[i.name];if(v)i.setAttribute('value',v)})})};
+const _v81slot=v79slot;v79slot=function(){_v81slot();if(V81.photo)v81paintBox()};
+document.addEventListener('input',e=>{if(e.target.form?.id==='v53-form'&&e.target.name)V81.draft[e.target.name]=e.target.value});
+v81file.addEventListener('change',async()=>{const f=v81file.files?.[0];v81file.value='';if(!f)return;const seq=++V81.seq;try{const url=await v79shrink(f);if(seq!==V81.seq||!state.user)return;V81.photo={file:f,url};v81paintBox()}catch(err){toast(errMsg(err),true)}});
+function v81guess(){V81.ai=true;V79.meal=V53.meal||v53autoMeal();V79.day=v53day();if(v79agreed())v79read(V81.photo.file);else v79show('ask')}
+const v81dlg=document.createElement('dialog');v81dlg.className='v79-dlg v81-dlg';v81dlg.setAttribute('aria-labelledby','v81-title');document.body.append(v81dlg);
+function v81open(id){const r=state.records.nutrition_entries.find(x=>String(x.id)===String(id)),u=V81.cache.get(v81key(id));if(!r||!u)return;
+ v81dlg.innerHTML=`<header><h2 id="v81-title">${esc(r.food_name)}</h2><button type="button" class="v79-x" data-v81-act="close" aria-label="Đóng">${I('close','sm')}</button></header><img src="${u}" alt="Ảnh ${esc(r.food_name)}"><p class="muted small">${esc(r.meal_type||'')} · ${dateNice(r.logged_on)} · ${nf(r.calories,0)} kcal · ${nf(r.protein_g,0)} g đạm</p><footer><button type="button" class="btn btn-ghost" data-v81-act="unpic" data-id="${esc(r.id)}">Xóa ảnh, giữ món</button></footer>`;v81dlg.showModal()}
+document.addEventListener('click',e=>{const pic=e.target.closest?.('[data-v81-pic]');if(pic){v81open(pic.dataset.v81Pic);return}
+ const b=e.target.closest?.('[data-v81-act]'),a=b?.dataset.v81Act;if(!a)return;
+ if(a==='pick')v81file.click();else if(a==='remove'){V81.photo=null;V81.seq++;v81paintBox()}else if(a==='ai'&&V81.photo)v81guess();else if(a==='close')v81dlg.close();else if(a==='unpic'){v81drop(b.dataset.id);v81dlg.close();render()}});
+v81dlg.addEventListener('click',e=>{if(e.target===v81dlg)v81dlg.close()});
+// Lần đầu dùng AI từ ô ảnh này: đồng ý xong thì đọc luôn ảnh đã chọn, không bắt chọn lại.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v79]');if(!b)return;if(b.dataset.v79==='open')V81.ai=false;
+ if(b.dataset.v79==='agree'&&V81.ai&&V81.photo){e.stopImmediatePropagation();e.preventDefault();V79.agreed=true;try{localStorage.setItem(V79key,'1')}catch(err){}v79read(V81.photo.file)}},true);
+
+// ---------- Trang và lời chào theo giao diện 8.1 ----------
+const _v81layout=pageLayout;
+pageLayout=function(){return _v81layout().replace('<main class="main','<main data-view="'+esc(state.page)+'" class="main')};
+const _v81render=render;
+render=function(){_v81render();if(!state.user){v81clearForm();if(v81dlg.open)v81dlg.close()}v81mount();if(state.page==='nutrition'&&state.user)v81pics()};
 
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';

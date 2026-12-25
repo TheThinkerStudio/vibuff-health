@@ -3,3 +3,12 @@
 App nhật ký tập gym, ăn uống và số đo cơ thể. Trước đây tên là VitalFit (kho `vitalfit-health`).
 
 Các tên nội bộ như `VITALFIT_CONFIG`, khóa localStorage `vitalfit…` và project Supabase `vitalfit-neon` được giữ nguyên để không mất dữ liệu và phiên đăng nhập.
+
+## Bản 8.1
+
+Chức năng và bố cục giữ như bản 7.9; đổi giao diện, phần cơ thể 3D và thêm ảnh món.
+
+- `ui.css`, `training.svg`, `fonts/`: giao diện và font lưu sẵn, nạp sau `styles.css`.
+- `anatomy/`: mô hình cơ 3D, app chỉ tải khi mở trang Cơ thể. `co-the.bin` là hình khối (nửa người, nửa kia lật gương), `soi-co.webp` là vân sợi cơ, `viewer.js` là mã nguồn của `viewer.bundle.js`. Nguồn dữ liệu và giấy phép nằm trong `anatomy/LICENSE.txt`, phải giữ dòng ghi nguồn trong app.
+- Sửa `viewer.js` xong: `npm i three@0.170.0 esbuild` ở thư mục khác, rồi `NODE_PATH=<thư mục đó>/node_modules esbuild anatomy/viewer.js --bundle --target=es2020 --minify --outfile=anatomy/viewer.bundle.js`.
+- Ảnh món trong phần tự nhập nằm ở IndexedDB `vibuff_anh_mon` trên máy người dùng, không gửi lên máy chủ. Nút AI chỉ hiện khi Edge Function `nhan-mon` báo sẵn sàng.
