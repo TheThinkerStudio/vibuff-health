@@ -6,6 +6,9 @@ Các tên nội bộ như `VITALFIT_CONFIG`, khóa localStorage `vitalfit…` v�
 
 ## Bản 8.1
 
-- `ui.css`, `training.svg`, `fonts/`: giao diện 8.x và font lưu sẵn, nạp sau `styles.css`.
-- `anatomy/`: mô hình cơ thể 3D. `viewer.js` là mã nguồn, app chỉ tải `viewer.bundle.js` khi mở trang Cơ thể. Sửa `viewer.js` xong chạy: `esbuild anatomy/viewer.js --bundle --target=es2020 --minify --outfile=anatomy/viewer.bundle.js`.
-- `extraMeasurements: true` trong `config.js` bật ô vòng vai, đùi, bắp chân. Chỉ bật khi bảng `body_measurements` có đủ ba cột đó.
+Chức năng và bố cục giữ như bản 7.9; đổi giao diện, phần cơ thể 3D và thêm ảnh món.
+
+- `ui.css`, `training.svg`, `fonts/`: giao diện và font lưu sẵn, nạp sau `styles.css`.
+- `anatomy/`: mô hình cơ 3D, app chỉ tải khi mở trang Cơ thể. `co-the.bin` là hình khối (nửa người, nửa kia lật gương), `soi-co.webp` là vân sợi cơ, `viewer.js` là mã nguồn của `viewer.bundle.js`. Nguồn dữ liệu và giấy phép nằm trong `anatomy/LICENSE.txt`, phải giữ dòng ghi nguồn trong app.
+- Sửa `viewer.js` xong: `npm i three@0.170.0 esbuild` ở thư mục khác, rồi `NODE_PATH=<thư mục đó>/node_modules esbuild anatomy/viewer.js --bundle --target=es2020 --minify --outfile=anatomy/viewer.bundle.js`.
+- Ảnh món trong phần tự nhập nằm ở IndexedDB `vibuff_anh_mon` trên máy người dùng, không gửi lên máy chủ. Nút AI chỉ hiện khi Edge Function `nhan-mon` báo sẵn sàng.
