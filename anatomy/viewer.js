@@ -26,19 +26,28 @@ function load(){
 // info: x = khoảng cách tới rãnh giữa các khối, y = độ thoáng (bóng), z = nhóm cơ, w = 3 nếu là đầu, tay, chân.
 const vert=`attribute vec4 info;varying vec3 vN;varying float vGap,vAo,vSkin,vSel,vKey;varying vec4 vTint;uniform float sel;uniform vec4 tint[16];
 void main(){vGap=info.x/255.;vAo=info.y/255.;vSkin=step(2.5,info.w);int k=int(info.z+.5);vKey=k>0?1.:0.;vSel=k>0&&abs(info.z-sel)<.5?1.:0.;vTint=k<16?tint[k]:vec4(0.);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
-const frag=`uniform float picked;varying vec3 vN;varying float vGap,vAo,vSkin,vSel,vKey;varying vec4 vTint;
+const frag=`uniform float picked;varying vec3 vN;varying float vGap,vAo,vSkin,vSel,vKey;varying vec4 vTint;uniform float look;
 float lin(float c){return c<=.0031308?c*12.92:1.055*pow(c,1./2.4)-.055;}
+float box(vec3 r,vec3 at,vec2 size,float soft){vec3 z=normalize(at),x=normalize(cross(vec3(0.,1.,0.),z)),y=cross(z,x);float d=dot(r,z);vec2 p=abs(vec2(dot(r,x),dot(r,y))/max(d,.01))-size;return d>0.?smoothstep(soft,-soft,max(p.x,p.y)):0.;}
 void main(){
- vec3 n=normalize(vN),c=mix(vec3(.13,.175,.165),vec3(.21,.285,.265),vKey);
- c=mix(c,vTint.rgb,vTint.a);
- // Đang chọn một nhóm: các nhóm khác dịu lại, nhóm chọn sáng lên.
- c=mix(c,mix(c,vec3(.13,.18,.17),.62),picked*(1.-vSel));c=mix(c,vec3(.035,.80,.30),vSel);
- c=mix(c,vec3(.085,.115,.11),vSkin);
- c*=mix(.16,1.,mix(smoothstep(.02,.30,vGap),1.,vSkin));
- vec3 v=vec3(0.,0.,1.),k=normalize(vec3(-.55,.62,.72)),l2=normalize(vec3(.85,.15,.25));
- float d=max(dot(n,k)*.85+.15,0.),w=max(dot(n,l2),0.),rim=pow(1.-max(dot(n,v),0.),3.),ao=mix(.22,1.,vAo),s=pow(max(dot(n,normalize(k+v)),0.),22.)*.10;
- vec3 o=c*(vec3(.42,.48,.48)*(.55+.45*n.y)*ao+vec3(1.,.97,.93)*1.35*d*mix(ao,1.,.3)+vec3(.45,.8,.7)*.45*w*ao)+vec3(s*ao)+vec3(.10,.36,.27)*rim*.5*ao;
- gl_FragColor=vec4(lin(o.r/(1.+.2*o.r)),lin(o.g/(1.+.2*o.g)),lin(o.b/(1.+.2*o.b)),1.);
+ vec3 n=normalize(vN),v=vec3(0.,0.,1.),r=reflect(-v,n);
+ float edge=smoothstep(.03,.17,vGap),plate=smoothstep(.03,.75,vGap),body=1.-vSkin;edge=mix(edge,1.,vSkin);plate=mix(plate,1.,vSkin);
+ vec3 base,groove,tint=vTint.rgb;float a=vTint.a,gloss;
+ vec3 pick=vec3(.012,.50,.17);
+ if(look<.5){base=mix(vec3(.040,.055,.053),vec3(.070,.095,.090),vKey);base=mix(base,tint*tint*1.15+tint*.10,a);groove=vec3(.004,.007,.006);gloss=1.;}
+ else if(look<1.5){base=mix(vec3(.17,.022,.019),vec3(.235,.022,.017),vKey);base=mix(base,tint,a*.0);groove=vec3(.62,.43,.32);gloss=.75;}
+ else{vec3 t=mix(vec3(.20,.42,.38),tint*2.2,min(1.,a*1.2));base=t*.055+vec3(.006,.012,.011);groove=t*1.7;gloss=1.15;}
+ base=mix(base,mix(base,vec3(dot(base,vec3(.35,.5,.15))),.6)*.55,picked*(1.-vSel));groove*=mix(1.,.6,picked*(1.-vSel));
+ base=mix(base,look>1.5?pick*.42:pick,vSel);if(look>1.5)groove=mix(groove,vec3(.35,1.7,.85),vSel);
+ base=mix(base,vec3(.030,.042,.041),vSkin);
+ vec3 k=normalize(vec3(-.50,.62,.66));float d=max(dot(n,k),0.),fr=.04+.96*pow(1.-max(n.z,0.),5.),ao=mix(.10,1.,vAo*vAo)*mix(.45,1.,plate);
+ vec3 c=mix(groove,base,edge);
+ // Đèn chính hắt từ trên trái, hai tấm đèn viền hai bên, ánh nền lạnh từ trên.
+ vec3 o=c*(vec3(.40,.50,.52)*(.5+.5*n.y)*ao+vec3(1.,.97,.93)*2.5*d*mix(ao,1.,.25)+vec3(.35,.95,.75)*1.1*pow(max(dot(n,normalize(vec3(.95,.1,.05))),0.),1.5)*ao);
+ float s=box(r,vec3(-.62,.72,.60),vec2(.34,.55),.22)*.9+box(r,vec3(.98,.25,.10),vec2(.16,1.3),.12)*1.1+box(r,vec3(-.98,.05,-.12),vec2(.20,1.4),.14)*.8;
+ o+=s*(fr+.035)*gloss*mix(1.,.35,vSkin)*edge*ao*vec3(1.,1.02,1.);
+ if(look>1.5)o=mix(groove*.9,o,edge)+(1.-smoothstep(.0,.55,vGap))*groove*.16*body+pow(1.-max(n.z,0.),2.5)*groove*.22*body;
+ o=o*(1.+o*.12)/(1.+o*.42);gl_FragColor=vec4(lin(o.r),lin(o.g),lin(o.b),1.);
 }`
 
 window.createTarget=function(canvas,select,angle=0,{onready,onerror,onframe,zoom=false}={}){
@@ -67,7 +76,7 @@ window.createTarget=function(canvas,select,angle=0,{onready,onerror,onframe,zoom
  load().then(d=>{
   if(closed)return
   data=d
-  mat=new T.ShaderMaterial({uniforms:{sel:{value:-1},picked:{value:0},tint:{value:tints}},vertexShader:vert,fragmentShader:frag,side:T.DoubleSide})
+  mat=new T.ShaderMaterial({uniforms:{sel:{value:-1},picked:{value:0},look:{value:window.LOOK??2},tint:{value:tints}},vertexShader:vert,fragmentShader:frag,side:T.DoubleSide})
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(d.pos,3));g.setAttribute('normal',new T.BufferAttribute(d.nor,3));g.setAttribute('info',new T.BufferAttribute(d.info,4));g.setIndex(new T.BufferAttribute(d.index,1))
   for(const x of [1,-1]){const m=new T.Mesh(g,mat);m.scale.x=x;body.add(m);meshes.push(m)}
   setKey();draw();onready?.()
