@@ -39,6 +39,7 @@ const icons = {
  users:'<path d="M16 20v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m15-18a4 4 0 0 1 0 8m7 10v-2a4 4 0 0 0-3-3.87"/><circle cx="8.5" cy="7" r="4"/>',
  arrow:'<path d="M5 12h14m-7-7 7 7-7 7"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
+ camera:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
  chevron:'<path d="m9 18 6-6-6-6"/>',
  chevronDown:'<path d="m6 9 6 6 6-6"/>',
  check:'<path d="m5 12 4 4L19 6"/>',
@@ -1999,6 +2000,95 @@ workoutsPage=function(){return v6dom(_v78workouts(),r=>r.querySelectorAll('[data
 const _v78work=v51work,_v78done=v51done;
 v51work=function(s){return s.home?_v78work(s):_v78work(s).replace(' · Lần trước: <b>0 kg</b>',' · Lần trước không ghi tạ')};
 v51done=function(s){return _v78done(s).replace(/ · tới 0 kg</g,' · không ghi tạ<')};
+
+// ===== V7.9 · Chụp món ăn: AI đoán món và khẩu phần, người dùng sửa lại rồi mới lưu =====
+// Ảnh được thu nhỏ trên máy (mất luôn thông tin vị trí), gửi qua Edge Function "nhan-mon" (giữ khóa AI) và không lưu lại.
+// Món có trong V53foods thì lấy calo của app; món lạ mới dùng số AI ước lượng. Nút chỉ hiện khi máy chủ báo sẵn sàng.
+const V79={uid:null,ready:false,left:null,phase:'',items:[],img:'',err:'',meal:null,day:null,busy:false,seq:0,abort:null};
+const V79key='vibuff_ai_photo_ok';
+const v79agreed=()=>{try{return localStorage.getItem(V79key)==='1'}catch(err){return V79.agreed===true}};
+const v79demo=()=>state.mode==='demo';
+const v79r1=x=>Math.round(x*10)/10;
+function v79find(name){const q=v53norm(name).trim();return V53foods.find(f=>v53norm(f[1])===q)||null}
+// Số liệu trong mỗi món (base) luôn là của 1 phần, nhân với khẩu phần khi hiện và khi lưu.
+function v79item(x){const f=v79find(x.name),p=n(x.portion)||1;return f?{name:f[1],unit:f[2],src:'app',portion:p,sure:x.sure,base:f.slice(3,7)}:{name:x.name,unit:'',src:'ai',portion:p,sure:x.sure,base:[x.kcal,x.protein_g,x.carbs_g,x.fat_g].map(v=>(n(v)||0)/p)}}
+const v79kcal=x=>Math.round((x.base[0]||0)*x.portion);
+function v79meta(x){const src=x.src==='app'?`Theo danh sách của app${x.unit?', '+x.unit:''}`:x.src==='me'?'Bạn tự nhập':'AI ước lượng, nên xem lại';return `${nf(v79r1((x.base[1]||0)*x.portion),0)} g đạm · ${src}`}
+async function v79call(method,body,signal){const h={apikey:PUBLIC_KEY,Authorization:`Bearer ${await token()}`};if(body)h['Content-Type']='application/json';let r;
+ try{r=await fetch(`${BASE}/functions/v1/nhan-mon`,{method,headers:h,body:body?JSON.stringify(body):undefined,signal})}catch(err){if(err.name==='AbortError')throw err;throw Error('Không kết nối được. Kiểm tra mạng rồi thử lại.')}
+ const d=await r.json().catch(()=>null);if(Number.isInteger(d?.left))V79.left=d.left;if(!r.ok)throw Error(d?.error||'AI chưa trả lời được. Bạn thử lại nhé.');return d}
+
+// ---------- Nút trong thẻ "Thêm món" ----------
+function v79button(){if(!v79demo()&&!V79.ready)return '';const out=!v79demo()&&V79.left===0;
+ return `<button type="button" class="v79-open" data-v79="open" ${out?'disabled':''}>${I('camera')}<span><b>Chụp món ăn</b><small>${out?'Hết lượt hôm nay, mai chụp tiếp nhé':`AI đoán món và calo, bạn sửa lại rồi lưu${!v79demo()&&V79.left!==null?` · còn ${V79.left} ảnh`:''}`}</small></span></button>`}
+function v79slot(){const s=document.getElementById('v79-slot');if(s)s.innerHTML=v79button()}
+async function v79check(){const uid=state.user?.id;if(!uid||v79demo()||V79.uid===uid)return;V79.uid=uid;V79.ready=false;V79.left=null;
+ try{const d=await v79call('GET');if(state.user?.id===uid)V79.ready=d?.ready===true}catch(err){/* chưa bật hoặc mất mạng: không hiện nút, phần chọn món vẫn dùng bình thường */V79.uid=null;V79.tried=Date.now()}v79slot()}
+const _v79nutrition=nutritionPage;
+nutritionPage=function(){return v6dom(_v79nutrition(),r=>{const s=r.querySelector('.v53-search');if(!s)return;const d=document.createElement('div');d.id='v79-slot';d.innerHTML=v79button();s.before(d)})};
+const _v79render=render;
+render=function(){_v79render();if(!state.user){v79close();return}if(state.page==='nutrition'&&!(V79.tried&&Date.now()-V79.tried<60000))v79check()};
+
+// ---------- Bảng chụp, xem và sửa kết quả ----------
+const v79file=document.createElement('input');v79file.type='file';v79file.accept='image/*';v79file.hidden=true;v79file.id='v79-file';document.body.append(v79file);
+const v79dlg=document.createElement('dialog');v79dlg.id='v79-dlg';v79dlg.className='v79-dlg';v79dlg.setAttribute('aria-labelledby','v79-title');document.body.append(v79dlg);
+{const dl=document.createElement('datalist');dl.id='v79-foods';dl.innerHTML=V53foods.map(f=>`<option value="${esc(f[1])}"></option>`).join('');document.body.append(dl)}
+function v79close(){V79.seq++;V79.abort?.abort();V79.abort=null;V79.phase='';V79.img='';V79.items=[];if(v79dlg.open)v79dlg.close()}
+v79dlg.addEventListener('close',()=>{if(V79.phase)v79close()});
+v79dlg.addEventListener('cancel',e=>{if(V79.busy)e.preventDefault()});
+function v79row(x,i){return `<li class="v79-item" data-i="${i}"><div class="v79-line"><input class="v79-name" list="v79-foods" maxlength="80" value="${esc(x.name)}" data-v79-name aria-label="Tên món ${i+1}"><button type="button" class="v79-x" data-v79="remove" aria-label="Bỏ món ${esc(x.name||'này')}">${I('close','sm')}</button></div>
+ <div class="v79-line"><div class="v79-step"><button type="button" data-v79="less" aria-label="Bớt nửa phần">−</button><b data-v79-portion>${v53portionLabel(x.portion)} phần</b><button type="button" data-v79="more" aria-label="Thêm nửa phần">+</button></div><label class="v79-kcal"><input type="number" inputmode="numeric" min="0" max="15000" step="1" value="${v79kcal(x)}" data-v79-kcal aria-label="Calo món ${i+1}"><span>kcal</span></label></div>
+ <small class="${x.src==='ai'?'ai':''}" data-v79-meta>${esc(v79meta(x))}</small></li>`}
+const v79total=()=>`${nf(V79.items.reduce((a,x)=>a+v79kcal(x),0),0)} kcal · ${nf(V79.items.reduce((a,x)=>a+(x.base[1]||0)*x.portion,0),0)} g đạm`;
+const v79note=()=>'Ảnh không cho biết hết lượng dầu, đường và phần bị che, nên calo chỉ là ước lượng.';
+function v79draw(){const p=V79.phase,head=t=>`<header><h2 id="v79-title">${t}</h2><button type="button" class="v79-x" data-v79="close" aria-label="Đóng">${I('close','sm')}</button></header>`,pic=V79.img?`<img class="v79-pic" src="${V79.img}" alt="Ảnh món bạn vừa chọn">`:'';
+ const acts=(a,b='')=>`<footer>${a}${b}</footer>`,again='<button type="button" class="btn btn-ghost" data-v79="pick">Chọn ảnh khác</button>';let h='';
+ if(p==='ask')h=head('Trước khi chụp')+`<ul class="v79-ask"><li>Ảnh được gửi tới <b>AI của Google (Gemini, gói miễn phí)</b> để nhận ra món ăn.</li><li>Google có thể dùng ảnh để cải thiện sản phẩm, và nhân viên của họ có thể xem ảnh.</li><li>Chỉ chụp món ăn. <b>Đừng để lộ mặt người, giấy tờ hay thông tin riêng.</b></li><li>Vibuff không lưu ảnh, chỉ lưu tên món và calo khi bạn bấm Lưu.</li></ul>`+acts('<button type="button" class="btn btn-ghost" data-v79="close">Để sau</button>','<button type="button" class="btn btn-primary" data-v79="agree">Đồng ý, chọn ảnh</button>');
+ else if(p==='wait')h=head('Đang nhận món')+pic+'<div class="v79-wait" role="status"><i></i><p>AI đang xem ảnh, thường mất vài giây.</p></div>'+acts('<button type="button" class="btn btn-ghost" data-v79="close">Hủy</button>');
+ else if(p==='error')h=head('Chưa nhận được món')+pic+`<p class="v79-err" role="alert">${esc(V79.err)}</p>`+acts('<button type="button" class="btn btn-ghost" data-v79="close">Đóng</button>','<button type="button" class="btn btn-primary" data-v79="pick">Chọn ảnh khác</button>');
+ else if(p==='result')h=head(V79.items.length?'Kiểm tra lại món':'Chưa có món nào')+(v79demo()?'<p class="v79-demo">Bản xem thử: đây là kết quả mẫu, chưa phải AI đọc ảnh của bạn.</p>':'')+pic
+  +`<ul class="v79-list">${V79.items.map(v79row).join('')}</ul><button type="button" class="btn btn-ghost btn-sm" data-v79="add">${I('plus','sm')} Thêm món còn thiếu</button>
+  <div class="v79-meals" role="group" aria-label="Lưu vào bữa">${V53meals.map(m=>`<button type="button" data-v79-meal="${m}" aria-pressed="${m===V79.meal}" class="${m===V79.meal?'on':''}">${m}</button>`).join('')}</div>
+  <p class="v79-sum"><span>Tổng</span><b data-v79-total>${v79total()}</b></p><p class="v79-err" role="alert" data-v79-err ${V79.err?'':'hidden'}>${esc(V79.err)}</p><p class="muted small">${v79note()}</p>`+acts(again,`<button type="button" class="btn btn-primary" data-v79="save" ${V79.items.length?'':'disabled'}>Lưu vào bữa ${esc(V79.meal)}</button>`);
+ v79dlg.innerHTML=h}
+function v79show(phase){V79.phase=phase;v79draw();if(!v79dlg.open)v79dlg.showModal();v79dlg.scrollTop=0}
+// Chỉ cập nhật số trong dòng, không vẽ lại: vẽ lại lúc ô nhập mất tiêu điểm sẽ nuốt cú chạm vào nút Lưu.
+function v79sync(li,x){li.querySelector('[data-v79-portion]').textContent=v53portionLabel(x.portion)+' phần';li.querySelector('[data-v79-kcal]').value=v79kcal(x);const m=li.querySelector('[data-v79-meta]');m.textContent=v79meta(x);m.classList.toggle('ai',x.src==='ai');v79dlg.querySelector('[data-v79-total]').textContent=v79total()}
+
+async function v79shrink(file){let img,url;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(err){url=URL.createObjectURL(file);img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw Error('Không đọc được ảnh này. Hãy chọn ảnh khác.')}}
+ const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);if(url)URL.revokeObjectURL(url);img.close?.();return c.toDataURL('image/jpeg',.82)}
+const V79sample=[{name:'Cơm tấm sườn bì chả',portion:1,sure:'cao'},{name:'Trứng ốp la',portion:1,sure:'cao'},{name:'Canh khổ qua nhồi thịt',portion:1,kcal:120,protein_g:9,carbs_g:6,fat_g:7,sure:'vua'}];
+async function v79read(file){V79.abort?.abort();const seq=++V79.seq,ctl=V79.abort=new AbortController();V79.err='';V79.items=[];V79.img='';v79show('wait');
+ try{const img=await v79shrink(file);if(seq!==V79.seq)return;V79.img=img;v79draw();
+  const d=v79demo()?await new Promise(ok=>setTimeout(()=>ok({items:V79sample}),900)):await v79call('POST',{image:img.split(',')[1]},ctl.signal);
+  if(seq!==V79.seq)return;V79.items=(d.items||[]).map(v79item);if(!V79.items.length)throw Error('AI không thấy món ăn nào trong ảnh. Hãy chụp gần hơn, đủ sáng.');v79show('result')}
+ catch(err){if(seq!==V79.seq)return;V79.err=errMsg(err);v79show('error')}finally{v79slot()}}
+v79file.addEventListener('change',()=>{const f=v79file.files?.[0];v79file.value='';if(f)v79read(f)});
+
+async function v79save(btn){if(V79.busy)return;const fail=t=>{V79.err=t;const e=v79dlg.querySelector('[data-v79-err]');if(e){e.textContent=t;e.hidden=false}};
+ if(V79.items.some(x=>x.name.trim().length<2)){fail('Có món chưa có tên. Nhập tên hoặc bỏ món đó đi.');return}
+ V79.busy=true;btn.disabled=true;btn.textContent='Đang lưu…';let done=0,kcal=0;const meal=V79.meal,uid=state.user.id;
+ try{while(V79.items.length){const x=V79.items[0],p=x.portion,k=v79kcal(x);
+   await v53insert({user_id:uid,logged_on:V79.day,meal_type:meal,food_name:((p===1?'':v53portionLabel(p)+' × ')+x.name.trim()).slice(0,150),calories:k,protein_g:v79r1((x.base[1]||0)*p),carbs_g:x.base[2]==null?null:v79r1(x.base[2]*p),fat_g:x.base[3]==null?null:v79r1(x.base[3]*p)});
+   V79.items.shift();done++;kcal+=k}
+  v79close();render();toast(`Đã lưu ${done} món vào bữa ${meal} (${nf(kcal,0)} kcal).`)}
+ catch(err){V79.err=(done?`Đã lưu ${done} món, còn lại chưa lưu được. `:'')+errMsg(err);if(done)render();if(V79.phase)v79draw()}finally{V79.busy=false}}
+
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v79],[data-v79-meal]');if(!b||V79.busy)return;const a=b.dataset.v79,li=b.closest('.v79-item'),x=li&&V79.items[Number(li.dataset.i)];
+ if(b.dataset.v79Meal){V79.meal=b.dataset.v79Meal;v79dlg.querySelectorAll('[data-v79-meal]').forEach(k=>{const on=k===b;k.classList.toggle('on',on);k.setAttribute('aria-pressed',on)});v79dlg.querySelector('[data-v79=save]').textContent=`Lưu vào bữa ${V79.meal}`}
+ else if(a==='open'){V79.meal=V53.meal||v53autoMeal();V79.day=v53day();if(v79agreed())v79file.click();else v79show('ask')}
+ else if(a==='agree'){V79.agreed=true;try{localStorage.setItem(V79key,'1')}catch(err){}v79close();v79file.click()}
+ else if(a==='pick')v79file.click();
+ else if(a==='close')v79close();
+ else if(a==='add'){V79.items.push({name:'',unit:'',src:'me',portion:1,base:[0,0,null,null]});v79draw();[...v79dlg.querySelectorAll('.v79-name')].pop()?.focus()}
+ else if(a==='remove'){V79.items.splice(Number(li.dataset.i),1);v79draw()}
+ else if(a==='less'||a==='more'){x.portion=Math.min(4,Math.max(.5,x.portion+(a==='more'?.5:-.5)));v79sync(li,x)}
+ else if(a==='save')v79save(b)});
+v79dlg.addEventListener('change',e=>{const li=e.target.closest('.v79-item'),x=li&&V79.items[Number(li.dataset.i)];if(!x)return;
+ if(e.target.matches('[data-v79-name]')){const f=v79find(e.target.value);x.name=f?f[1]:e.target.value.trim();if(f){x.src='app';x.unit=f[2];x.base=f.slice(3,7)}else{x.src='me';x.unit=''}e.target.value=x.name;v79sync(li,x)}
+ // Sửa tổng calo của món thì đạm, bột đường, béo đổi theo cùng tỉ lệ.
+ else if(e.target.matches('[data-v79-kcal]')){const k=Math.min(15000,Math.max(0,n(e.target.value)||0)),old=v79kcal(x);if(k!==old){x.base=old>0?x.base.map(v=>v==null?null:v*k/old):[k/x.portion,...x.base.slice(1)];x.src='me';x.unit=''}v79sync(li,x)}});
 
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';

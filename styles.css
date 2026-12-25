@@ -786,3 +786,37 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .v78-row:focus-visible,.v78-start:focus-visible{outline:2px solid #36f58c;outline-offset:2px;border-radius:14px}
 .v78-hint{margin:0 0 10px}.v51-next .btn{flex:none}
 @media(prefers-reduced-motion:no-preference){.v78-row:active,.v78-start:active{transform:scale(.98)}}
+
+/* ===== V7.9 · Chụp món ăn ===== */
+#v79-slot:empty{display:none}
+.v79-open{width:100%;display:flex;align-items:center;gap:14px;min-height:64px;margin-top:12px;padding:10px 16px;border:0;border-radius:14px;background:var(--v6-acc);color:#03140a;font:inherit;text-align:left;cursor:pointer}
+.v79-open svg{width:28px;height:28px;flex:none}.v79-open b{display:block;font-size:16px}.v79-open small{display:block;font-size:13px;line-height:1.35}
+.v79-open:active{transform:scale(.985)}.v79-open:disabled{background:var(--v6-card2);color:var(--muted);cursor:default;transform:none}
+.v79-dlg{width:min(520px,100vw);max-width:none;max-height:92dvh;margin:auto;padding:0 18px;border:1px solid var(--v6-line);border-radius:20px;background:#101b16;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.v79-dlg::backdrop{background:#020705cc}
+.v79-dlg header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}.v79-dlg h2{margin:0;font-size:21px;text-transform:none;letter-spacing:-.02em}
+.v79-dlg footer{position:sticky;bottom:0;display:flex;gap:10px;margin:14px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#101b16;border-top:1px solid var(--v6-line)}
+.v79-dlg footer .btn{flex:1;min-height:48px;justify-content:center;white-space:nowrap}.v79-dlg footer .btn-primary{flex:1.4}
+.v79-x{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer}
+.v79-pic{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:14px}
+.v79-ask{margin:0;padding-left:20px;display:grid;gap:10px;line-height:1.5}
+.v79-wait{display:flex;align-items:center;gap:14px;padding:18px 0 4px}.v79-wait p{margin:0}
+.v79-wait i{width:26px;height:26px;flex:none;border-radius:50%;border:3px solid var(--v6-line);border-top-color:var(--v6-acc);animation:v79spin .8s linear infinite}
+@keyframes v79spin{to{transform:rotate(1turn)}}
+.v79-err{margin:14px 0 0;color:#ffb39c}.v79-demo{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#3a2a10;color:#ffd28a;font-size:14px}
+.v79-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.v79-item{padding:10px 12px 12px;border-radius:14px;background:var(--v6-card2)}
+.v79-line{display:flex;align-items:center;gap:8px}.v79-item .v79-x{margin-right:-8px}
+.v79-item input{min-height:44px;border:1px solid var(--v6-line);border-radius:10px;background:#0b1511;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.v79-name{flex:1;min-width:0;font-weight:700!important}
+.v79-line+.v79-line{margin-top:8px;justify-content:space-between}
+.v79-step{display:flex;align-items:center}.v79-step b{min-width:66px;text-align:center;font-size:14px}
+.v79-step button{width:44px;height:44px;border:1px solid var(--v6-line);border-radius:10px;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+.v79-kcal{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.v79-kcal input{width:84px;text-align:right;font-weight:700;color:var(--v6-acc)}
+.v79-item small{display:block;margin-top:8px;font-size:13px;color:var(--muted)}.v79-item small.ai{color:var(--v6-ora)}
+.v79-meals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.v79-meals button{min-height:44px;border:1px solid var(--v6-line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.v79-meals button.on{background:var(--v6-acc);border-color:var(--v6-acc);color:#03140a}
+.v79-sum{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}.v79-sum b{font-size:18px}
+@media(max-width:560px){.v79-dlg{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;border-width:1px 0 0}}
+@media(prefers-reduced-motion:reduce){.v79-wait i{animation-duration:2.4s}}
