@@ -40,16 +40,23 @@ body .bottom-nav{background:#0b1612f7;border-color:var(--edge)}
 .v81-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .25s}
 .v81-stage.ready canvas{opacity:1}.v81-stage canvas:active{cursor:grabbing}
 .v81-stage>p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#a9beb4;font-size:13px}.v81-stage.ready>p{display:none}
-.v81-tag{position:absolute;left:12px;top:12px;padding:8px 12px;border-radius:12px;background:#0b1612d9;border:1px solid var(--edge);display:grid;pointer-events:none;font-size:13px}.v81-tag span{color:var(--mint);font-weight:700}
+.v81-tag{display:none;position:absolute;left:12px;top:12px;padding:8px 12px;border-radius:12px;background:#0b1612d9;border:1px solid var(--edge);pointer-events:none;font-size:13px}.zoomed .v81-tag{display:grid}.v81-tag span{color:var(--mint);font-weight:700}
+.v81-lab{position:absolute;width:78px;min-height:44px;padding:5px 6px 6px 7px;display:grid;justify-items:start;align-content:center;border:1px solid #2b4b3d;border-radius:12px;background:#0b1612d9;color:#f0f7f3;text-align:left;line-height:1.25}
+.v81-lab.L{left:6px}.v81-lab.R{right:6px}.v81-lab small{font-size:11px;color:#a9beb4}.v81-lab b{font:800 16px/1.2 Manrope,sans-serif}.v81-lab b.no{font:600 12px/1.4 "Be Vietnam Pro",sans-serif;color:#a9beb4}
+.v81-lab i{font:500 11px "Be Vietnam Pro",sans-serif;color:#a9beb4;margin-left:2px}.v81-lab em{font-style:normal;font-size:11px;font-weight:700;position:absolute;right:5px;top:5px}.v81-lab em.up{color:var(--mint)}.v81-lab em.down{color:#ffa53d}
+.v81-lab.on{border-color:var(--mint);background:#153725}
+.v81-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.v81-lines path{fill:none;stroke:#cfe5d9;stroke-opacity:.5}.v81-lines circle{fill:#e9f7ef}.v81-lines .on path{stroke:var(--mint);stroke-opacity:1}.v81-lines .on circle{fill:var(--mint)}
+.v81-stage:not(.ready) .v81-lines,.zoomed .v81-lines,.zoomed .v81-lab{display:none}
 .v81-ctrl{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin:10px 0}
 .v81-ctrl button{min-height:44px;border-radius:12px;border:1px solid #2b4b3d;background:#183528;color:#dbffed;font-size:13px;font-weight:600}
 .v81-ctrl button:disabled{opacity:.45}.v81-ctrl [aria-pressed=true]{background:var(--mint);color:#031e10}
-.v81-pick{display:block}.v81-pick .select{width:100%}
 .v81-src{margin:10px 0 0;font-size:12px;color:#8fa59a}.v81-src a{text-decoration:underline}
 .v6-bodycard .sw.heat,.sw.heat{background:#ffb02e}
 @media(min-width:1000px){.v6-bodycard:has(.v81-body){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-content:start}
  .v6-bodycard>.v6-card-h{grid-column:1/-1}.v6-bodycard>.v81-body{grid-column:1;grid-row:2/span 5}.v6-bodycard>:not(.v81-body,.v6-card-h){grid-column:2;min-width:0;align-self:start}
- .v81-stage{height:600px}.v6-prof-body .v81-body{max-width:520px;margin-inline:auto}}
+ .v81-stage{height:600px}.v81-lab{width:92px}.v81-lab.L{left:14px}.v81-lab.R{right:14px}.v6-prof-body .v81-body{max-width:520px;margin-inline:auto}}
+
+.v81-hint{margin:10px 0 0}.v6-bodycard .v6-fold{margin-top:14px;background:#0d1712}
 
 /* Ảnh món ăn */
 .v53-mform #v81-photo{grid-column:1/-1;display:grid;gap:10px;min-width:0}

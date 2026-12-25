@@ -181,7 +181,7 @@ async function selectCoach(id,shouldRender=true){
   if(shouldRender)render();
 }
 function demoSeed(){
-  const measurements=[42,35,28,21,14,7,0].map((v,i)=>({id:makeId(),user_id:'demo-user',measured_on:daysAgo(v),weight_kg:Number((76.7-i*.24+(i%2)*.11).toFixed(1)),waist_cm:Number((85.6-i*.32).toFixed(1)),chest_cm:99+i*.1,arm_cm:33.5+i*.1,hip_cm:95,body_fat_pct:null,note:''}));
+  const measurements=[42,35,28,21,14,7,0].map((v,i)=>({id:makeId(),user_id:'demo-user',measured_on:daysAgo(v),weight_kg:Number((76.7-i*.24+(i%2)*.11).toFixed(1)),waist_cm:Number((85.6-i*.32).toFixed(1)),chest_cm:99+i*.1,arm_cm:33.5+i*.1,hip_cm:95,shoulder_cm:114+i*.2,thigh_cm:54.5+i*.1,calf_cm:36.5,body_fat_pct:null,note:''}));
   const workoutEntries=[1,2,3,5,7,8,10,12,14,15,17,19].map((v,i)=>({id:makeId(),user_id:'demo-user',logged_on:daysAgo(v),exercise:['Lat Pulldown','Machine Chest Press','Goblet Squat','Cable Row'][i%4],program_day:(i%6)+1,sets:3,reps:12,weight_kg:25+(i%5)*5,minutes:50,note:''}));
   const wellness=[0,1,2,3,4,5].map((v,i)=>({id:makeId(),user_id:'demo-user',logged_on:daysAgo(v),sleep_hours:Number((6.5+(i%3)*.4).toFixed(1)),water_ml:1900+i*120,steps:6200+i*400,mood:'Tốt'}));
   const nutrition=[{id:makeId(),user_id:'demo-user',logged_on:today(),food_name:'Cơm + ức gà + rau',meal_type:'Trưa',calories:620,protein_g:48,carbs_g:70,fat_g:15}];
@@ -1403,7 +1403,7 @@ function v6progressBody(){const P=v6plan(),id='prog',mode=V6.bodyMode,heat=v6set
  <div class="v6-controls"><div class="v6-seg"><button type="button" class="${mode==='target'?'on':''}" data-v6-bodymode="target">Mục tiêu</button><button type="button" class="${mode==='train'?'on':''}" data-v6-bodymode="train">Đã tập 7 ngày</button></div><label class="v6-sel"><span>Dự báo</span><select class="select" data-v6-months>${goalPeriods.map(k=>`<option value="${k}" ${k===V3.months?'selected':''}>${k} tháng</option>`).join('')}</select></label></div>
  ${v6bodyWidget(id,{color,label})}
  <p class="v6-legend">${mode==='train'?'<span><i class="sw heat"></i> đậm = nhiều hiệp hơn</span>':'<span><i class="sw up"></i> cần tăng</span><span><i class="sw down"></i> cần giảm</span><span><i class="sw keep"></i> giữ</span>'}</p>
- ${detail}${list}</section>`}
+ ${detail||'<p class="small muted v81-hint">Bấm vào một số đo hoặc nhóm cơ để xem dự báo, mục tiêu và bài tập.</p>'}${v6foldHTML('fcall','chart','Bảng dự báo và mục tiêu','Tất cả số đo trong một bảng',list,false)}</section>`}
 const _v6progress=progressPage;
 progressPage=function(){const old=_v6progress();const mk=ALLM.some(m=>m[0]===V3.metric)?V3.metric:'weight_kg',m=ALLM.find(x=>x[0]===mk);
  return v6dom(old,r=>{const secs=[...r.children].filter(x=>x.tagName==='SECTION'||x.tagName==='DETAILS'),by=t=>secs.find(s=>s.textContent.includes(t));
@@ -2093,36 +2093,49 @@ v79dlg.addEventListener('change',e=>{const li=e.target.closest('.v79-item'),x=li
  // Sửa tổng calo của món thì đạm, bột đường, béo đổi theo cùng tỉ lệ.
  else if(e.target.matches('[data-v79-kcal]')){const k=Math.min(15000,Math.max(0,n(e.target.value)||0)),old=v79kcal(x);if(k!==old){x.base=old>0?x.base.map(v=>v==null?null:v*k/old):[k/x.portion,...x.base.slice(1)];x.src='me';x.unit=''}v79sync(li,x)}});
 
-// ===== V8.1 · Giao diện mới (ui.css), cơ thể 3D thấy từng sợi cơ, ảnh món trong phần tự nhập =====
+// ===== V8.1 · Giao diện mới (ui.css), cơ thể 3D, ảnh món trong phần tự nhập =====
 const V81={ver:(document.currentScript?.src||'').split('?')[1]||'',lib:null,fail:false,view:{},angle:{},zoom:{},info:{},photo:null,draft:{},ai:false,keys:null,keysOf:'',cache:new Map(),seq:0};
 
-// ---------- Cơ thể 3D: thay hình khối 2D ở phần mục tiêu và phần so sánh. Máy không chạy được 3D thì dùng lại hình 2D. ----------
-const V81tint={up:[.03,.62,.22,.72],down:[.95,.36,.03,.72],heat:[1,.42,.02,1]};
+// ---------- Cơ thể 3D dạng khối: thay hình 2D ở phần mục tiêu và phần so sánh. Máy không chạy được 3D thì dùng lại hình 2D. ----------
+const V81tint={up:[.05,.36,.17,.85],down:[.62,.25,.04,.85],keep:[.07,.27,.40,.85],heat:[1,.42,.02,1]};
 const v81front=m=>V6anchor.front.some(a=>a[0]===m),v81both=m=>v81front(m)&&V6anchor.back.some(a=>a[0]===m);
 function v81lib(){return V81.lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`anatomy/viewer.bundle.js${V81.ver?'?'+V81.ver:''}`;s.onload=()=>ok(window.createTarget);s.onerror=()=>{s.remove();V81.lib=null;no(Error('viewer'))};document.head.append(s)})}
+// Số đo toàn thân luôn hiện quanh mô hình: [cột số đo, tên, cơ mặt trước, cơ mặt sau, cột trái/phải, vị trí dọc %].
+const V81labels=[['shoulder_cm','Vai','delt','delt','L',17],['arm_cm','Tay','biceps','triceps','L',33],['hip_cm','Mông','glutes','glutes','L',63],['calf_cm','Bắp chân','tibialis','calves','L',80],['chest_cm','Ngực','chest','lats','R',17],['waist_cm','Eo','abs','lowerback','R',33],['thigh_cm','Đùi','quads','hams','R',63]];
+const v81back=id=>Math.cos(V81.view[id]?.api?.angle??V81.angle[id]??0)<0;
 const _v81widget=v6bodyWidget;
 v6bodyWidget=function(id,info){if(V81.fail)return _v81widget(id,info);
- const train=id==='prog'&&V6.bodyMode==='train',tint={};if(train||id==='prof')for(const m in V6M){const c=info.color(m),t=V81tint[c.cls];if(t)tint[m]=[...t.slice(0,3),t[3]*(c.op?Number(c.op):1)]}
- V81.info[id]={tint,dim:train?.75:0};const sel=V6.sel[id]||'',opt=m=>`<option value="${m}" ${m===sel?'selected':''}>${V6M[m][0]} · ${esc(info.label(m))}</option>`;
- return `<div class="v81-body" data-v81="${id}"><div class="v81-stage" data-v81-slot="${id}"><p role="status">Đang tải mô hình cơ thể…</p>${sel?`<div class="v81-tag"><b>${V6M[sel][0]}</b><span>${esc(info.label(sel))}</span></div>`:''}</div>
+ const train=id==='prog'&&V6.bodyMode==='train',P=id==='prog'?v6plan():null,sel=V6.sel[id]||'',tint={};
+ for(const m in V6M){const c=info.color(m),t=V81tint[c.cls];if(t)tint[m]=[...t.slice(0,3),t[3]*(c.op?Number(c.op):1)]}V81.info[id]={tint};
+ const val=(k,f,b)=>{if(train){const s=Object.keys(V6M).filter(m=>V6M[m][1]===k).map(info.label).map(x=>parseFloat(x.replace(',','.'))||0);return Math.max(...s)?`<b>${nf(Math.max(...s),0)}<i>hiệp</i></b>`:'<b class="no">chưa tập</b>'}
+  if(P){const r=P[k];return r.now==null?'<b class="no">chưa đo</b>':`<b>${nf(r.now)}<i>${r.u}</i></b>${r.dl?`<em class="${r.st}">${r.dl>0?'+':'−'}${nf(Math.abs(r.dl))}</em>`:''}`}
+  const x=info.label(f);return x==='—'?'<b class="no">chưa đo</b>':`<b>${esc(x.replace(' cm',''))}<i>cm</i></b>`};
+ const labs=V81labels.map(([k,t,f,b,side,y])=>`<button type="button" class="v81-lab ${side} ${sel&&V6M[sel][1]===k?'on':''}" style="top:${y}%" data-v81-lab="${k}" aria-pressed="${!!sel&&V6M[sel][1]===k}"><small>${t}</small>${val(k,f,b)}</button>`).join('');
+ const top=!P||train?'':[['weight_kg','Cân nặng','L'],['body_fat_pct','Mỡ','R']].map(([k,t,side])=>P[k].now==null?'':`<button type="button" class="v81-lab ${side}" style="top:2%" data-v6-open="measure" data-v6-focus="[name=${k}]"><small>${t}</small><b>${nf(P[k].now)}<i>${P[k].u}</i></b></button>`).join('');
+ return `<div class="v81-body" data-v81="${id}"><div class="v81-stage ${V81.zoom[id]?'zoomed':''}" data-v81-slot="${id}"><p role="status">Đang tải mô hình cơ thể…</p><svg class="v81-lines" aria-hidden="true">${V81labels.map(()=>'<g><path/><circle r="2.6"/></g>').join('')}</svg>${labs}${top}${sel?`<div class="v81-tag"><b>${V6M[sel][0]}</b><span>${esc(info.label(sel))}</span></div>`:''}</div>
  <div class="v81-ctrl"><button type="button" data-v81-turn="0">Trước</button><button type="button" data-v81-turn="1">Sau</button><button type="button" data-v81-zoom aria-pressed="${!!V81.zoom[id]}" ${sel?'':'disabled'}>${V81.zoom[id]?'Toàn thân':'Phóng to cơ'}</button></div>
- <label class="v6-sel v81-pick"><span>Nhóm cơ</span><select class="select" data-v81-sel><option value="">Chạm vào cơ hoặc chọn ở đây</option>${Object.keys(V6M).map(opt).join('')}</select></label>
- <p class="v81-src">Kéo để xoay. Dữ liệu giải phẫu: <a href="anatomy/LICENSE.txt" target="_blank" rel="noopener">BodyParts3D © DBCLS, CC BY 4.0</a>, đã chỉnh sửa.</p></div>`};
+ <p class="v81-src">Kéo để xoay, chạm vào cơ để chọn. Hình theo <a href="anatomy/LICENSE.txt" target="_blank" rel="noopener">BodyParts3D © DBCLS, CC BY 4.0</a>, đã chỉnh sửa.</p></div>`};
+// Đường nối từ ô số đo tới đúng chỗ trên cơ thể, chạy theo khi xoay.
+function v81lines(id){const v=V81.view[id],st=v?.canvas.parentElement,g=st?.querySelectorAll('.v81-lines g');if(!v?.api||!g?.length||V81.zoom[id])return;const back=v81back(id);
+ V81labels.forEach(([k,,f,b,side],i)=>{const el=st.querySelector(`[data-v81-lab="${k}"]`),L=side==='L',p=v.api.at(back?b:f,L);if(!el||!p)return;const x=L?el.offsetLeft+el.offsetWidth:el.offsetLeft,y=el.offsetTop+el.offsetHeight/2;
+  g[i].children[0].setAttribute('d',`M${x} ${y}h${L?6:-6}L${p[0].toFixed(1)} ${p[1].toFixed(1)}`);g[i].children[1].setAttribute('cx',p[0]);g[i].children[1].setAttribute('cy',p[1]);g[i].classList.toggle('on',el.classList.contains('on'))})}
 function v81close(id){const v=V81.view[id];if(!v)return;V81.angle[id]=v.api.angle;v.api.close();v.canvas.remove();delete V81.view[id]}
-function v81pick(id,m){V6.sel[id]=m||null;if(!m)V81.zoom[id]=false;else if(!v81both(m)){const v=V81.view[id],a=v?v.api.angle:V81.angle[id]||0,seen=Math.cos(a)>0;if(seen!==v81front(m)){V81.angle[id]=v81front(m)?0:Math.PI;v?.api.turn(V81.angle[id])}}render()}
+function v81pick(id,m){V6.sel[id]=m||null;if(!m)V81.zoom[id]=false;else if(!v81both(m)){const v=V81.view[id],a=v?v.api.angle:V81.angle[id]||0,seen=Math.cos(a)>0;if(seen!==v81front(m)){V81.angle[id]=v81front(m)?0:Math.PI;v?.api.turn(V81.angle[id])}}render();
+ // Phần chi tiết nằm dưới mô hình: cuộn vừa đủ để thấy nó vừa mở.
+ const d=m&&id==='prog'&&document.querySelector('.v6-bodycard .v6-detail');if(d){const over=d.getBoundingClientRect().top-(innerHeight-260);if(over>0)scrollBy({top:over,behavior:V71.calm.matches?'auto':'smooth'})}}
 // Khung vẽ được giữ lại và chuyển sang trang vừa vẽ lại, để không phải dựng lại mô hình sau mỗi cú chạm.
 function v81mount(){for(const id of ['prog','prof']){const slot=document.querySelector(`[data-v81-slot="${id}"]`);if(!slot||slot.closest('details:not([open])')){v81close(id);continue}
   if(!window.createTarget){v81lib().then(v81mount).catch(v81broken);continue}
   let v=V81.view[id];if(!v){const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Mô hình cơ 3D. Phím mũi tên trái, phải để xoay.');v=V81.view[id]={canvas,ready:false};slot.prepend(canvas);
-   try{v.api=window.createTarget(canvas,m=>v81pick(id,V6.sel[id]===m?null:m),V81.angle[id]||0,{zoom:!!V81.zoom[id],onready:()=>{v.ready=true;v.canvas.parentElement?.classList.add('ready')},onerror:v81broken})}catch(err){delete V81.view[id];v81broken(err);return}}
+   try{v.api=window.createTarget(canvas,m=>v81pick(id,V6.sel[id]===m?null:m),V81.angle[id]||0,{zoom:!!V81.zoom[id],onframe:()=>v81lines(id),onready:()=>{v.ready=true;v.canvas.parentElement?.classList.add('ready')},onerror:v81broken})}catch(err){delete V81.view[id];v81broken(err);return}}
   else if(v.canvas.parentElement!==slot)slot.prepend(v.canvas);
-  slot.classList.toggle('ready',v.ready);const f=V81.info[id];v.api.tint(f.tint,f.dim);v.api.paint(V6.sel[id]||'');if(v.api.zoom!==!!V81.zoom[id])v.api.focus(!!V81.zoom[id])}}
+  slot.classList.toggle('ready',v.ready);const f=V81.info[id];v.api.tint(f.tint);v.api.paint(V6.sel[id]||'');if(v.api.zoom!==!!V81.zoom[id])v.api.focus(!!V81.zoom[id]);v81lines(id)}}
 function v81broken(err){if(V81.fail)return;console.warn('Không mở được mô hình 3D:',err);for(const id in V81.view)if(V81.view[id].api)v81close(id);V81.fail=true;render();setTimeout(()=>V81.fail=false,60000)}
 document.addEventListener('toggle',e=>{if(e.target.querySelector?.('[data-v81-slot]'))v81mount()},true);
-document.addEventListener('change',e=>{if(e.target.matches?.('[data-v81-sel]'))v81pick(e.target.closest('[data-v81]').dataset.v81,e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v81-lab]');if(!b)return;const id=b.closest('[data-v81]').dataset.v81,k=b.dataset.v81Lab,[,,f,bk]=V81labels.find(x=>x[0]===k),sel=V6.sel[id];v81pick(id,sel&&V6M[sel][1]===k?null:v81back(id)?bk:f)});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v81-turn],[data-v81-zoom]');if(!b)return;const id=b.closest('[data-v81]').dataset.v81,v=V81.view[id];
  if(b.dataset.v81Turn){V81.angle[id]=b.dataset.v81Turn==='1'?Math.PI:0;v?.api.turn(V81.angle[id]);return}
- V81.zoom[id]=!V81.zoom[id];b.setAttribute('aria-pressed',V81.zoom[id]);b.textContent=V81.zoom[id]?'Toàn thân':'Phóng to cơ';v?.api.focus(V81.zoom[id])});
+ V81.zoom[id]=!V81.zoom[id];b.closest('[data-v81]').querySelector('.v81-stage').classList.toggle('zoomed',V81.zoom[id]);b.setAttribute('aria-pressed',V81.zoom[id]);b.textContent=V81.zoom[id]?'Toàn thân':'Phóng to cơ';v?.api.focus(V81.zoom[id])});
 
 // ---------- Ảnh món: chỉ nằm trong IndexedDB của máy này, không gửi lên máy chủ ----------
 const v81uid=()=>state.user?.id||'',v81key=id=>v81uid()+'|'+id;
@@ -2162,6 +2175,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v79]');i
  if(b.dataset.v79==='agree'&&V81.ai&&V81.photo){e.stopImmediatePropagation();e.preventDefault();V79.agreed=true;try{localStorage.setItem(V79key,'1')}catch(err){}v79read(V81.photo.file)}},true);
 
 // ---------- Trang và lời chào theo giao diện 8.1 ----------
+// Mô hình với số đo toàn thân đứng ngay đầu trang Cơ thể, trên biểu đồ.
+const _v81progress=progressPage;
+progressPage=function(){return v6dom(_v81progress(),r=>{const h=r.querySelector('.v7-body'),b=r.querySelector('.v6-bodycard');if(h&&b)h.after(b)})};
 const _v81layout=pageLayout;
 pageLayout=function(){return _v81layout().replace('<main class="main','<main data-view="'+esc(state.page)+'" class="main')};
 const _v81render=render;
