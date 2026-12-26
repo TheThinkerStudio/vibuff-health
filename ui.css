@@ -76,3 +76,14 @@ body .bottom-nav{background:#0b1612f7;border-color:var(--edge)}
 .v75-meal li>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .v81-dlg img{width:100%;max-height:60dvh;object-fit:contain;border-radius:14px;background:#0b1612}
 @media(max-width:700px){.v51-today h3{max-width:62%}.v51-today-head p{max-width:54%;min-height:3em}}
+
+/* V8.2 · Cá nhân hoá theo số đo, thực đơn gợi ý */
+.v82-box{display:grid;gap:12px;padding:0 0 14px}.v82-box p{margin:0}
+.v82-box .v62-opts button{min-height:44px;font-size:13px;padding:6px 14px}
+.v82-why,.v82-menu{list-style:none;margin:0;padding:0;display:grid}.v82-why li{padding:10px 0;border-top:1px solid var(--edge)}.v82-why li:first-child{border-top:0;padding-top:0}
+.v82-why li>div{display:flex;justify-content:space-between;gap:12px}.v82-why li span{color:var(--mint);font-weight:700;white-space:nowrap}.v82-why small{display:block;margin-top:3px;color:#a2b6ac;line-height:1.5}
+.v82-need{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#cfe0d6}.v82-need .btn{flex:none}
+.v82-hot{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#1d3d2d;color:var(--mint);font-style:normal;font-size:11px;font-weight:700;vertical-align:1px}
+.v82-tip{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;color:var(--mint);font-size:14px;font-weight:600;line-height:1.45}.v82-tip .icon{flex:none;margin-top:2px}
+.v82-menu li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--edge)}.v82-menu li:first-child{border-top:0;padding-top:2px}
+.v82-menu li>div{min-width:0;display:grid;gap:2px}.v82-menu span{color:#cfe0d6;font-size:14px;line-height:1.45}.v82-menu small{color:#a2b6ac}.v82-menu .btn{flex:none;min-height:44px}

@@ -1,7 +1,7 @@
 /* Vibuff service worker (V4.7).
    Chỉ lo phần vỏ app cùng nguồn (HTML/CSS/JS/ảnh): lấy mạng trước, mất mạng thì dùng bản đã lưu.
    Không bao giờ lưu yêu cầu tới Supabase hay trang khác, nên dữ liệu cá nhân không nằm trong cache. */
-const CACHE = 'vitalfit-shell-v8.1.3';
+const CACHE = 'vitalfit-shell-v8.2.0';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './favicon.svg', './icon-192.png'];
 
 self.addEventListener('install', (event) => {
