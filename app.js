@@ -2267,7 +2267,7 @@ function v82build(lv,f){const mode=v3mode(),b=v3body(),days=trainingDays(),cl=v3
   const add=(V82part[d.key]||[]).flatMap(p=>V82g[g].pool[p]||[]).find(e=>!d.ex.includes(e)&&!bad.has(e));if(!add)continue;
   for(let i=d.ex.length-1;i>=d.main;i--){const old=d.ex[i];if(hot.some(h=>v82hits(h,old)))continue;d.ex[i]=add;if(v82cover(plan).every((c,k)=>c>=Math.min(2,cov[k]))){left--;break}d.ex[i]=old}}}
  for(const d of plan){if(!d.rx){d.rx={};d.ex.forEach((e,i)=>{const [sets,lo,hi]=v82dose(e,i<d.main,mode,light,cl);d.rx[e]={sets,lo,hi}})}
-  if(own.length){const front=l=>[...l.filter(e=>own.some(g=>v82hits(g,e))),...l.filter(e=>!own.some(g=>v82hits(g,e)))];d.ex=[...front(d.ex.slice(0,d.main)),...front(d.ex.slice(d.main))]}}
+  if(!tpl&&own.length){const front=l=>[...l.filter(e=>own.some(g=>v82hits(g,e))),...l.filter(e=>!own.some(g=>v82hits(g,e)))];d.ex=[...front(d.ex.slice(0,d.main)),...front(d.ex.slice(d.main))]}}
  // Thêm hiệp: người mới tối đa +2, người quen +4 cho nhóm thứ nhất và +2 cho nhóm thứ hai, có trần mỗi tuần.
  if(!cl)f.list.forEach((x,i)=>{let left=!light&&i===0&&mode!=='cut'&&mode!=='health'?4:2;const cap=light?10:16,hits=plan.flatMap(d=>d.ex.filter(e=>v82hits(x.g,e)).map(e=>[d.rx[e],V82comp.has(e)]));
   while(left&&v82sets(plan,x.g)<cap){const t=hits.filter(([r,c])=>r.sets<(light?3:c?4:5)).sort((p,q)=>p[0].sets-q[0].sets)[0];if(!t)break;t[0].sets++;left--}});
