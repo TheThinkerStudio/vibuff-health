@@ -59,7 +59,7 @@ window.createTarget=function(canvas,select,angle=0,{onready,onerror,onframe,zoom
  const goal=()=>{
   const b=zoom&&data?.box[key];if(!b)return FULL
   const c=b.getCenter(new T.Vector3()),a=body.rotation.y,near=(-c.x)*-Math.sin(a)+c.z*Math.cos(a)>c.x*-Math.sin(a)+c.z*Math.cos(a)?-1:1
-  const wide=['chest','abs','traps','lowerback','lats'].includes(key),x=wide?0:c.x*near
+  const wide=['chest','abs','traps','lowerback','lats','upback'].includes(key),x=wide?0:c.x*near
   return {x:x*Math.cos(a)+c.z*Math.sin(a),y:c.y,s:Math.max(.17,(b.max.y-b.min.y)*.62,wide?.27:0)}}
  const frame=()=>{
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return
