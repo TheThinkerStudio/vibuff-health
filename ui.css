@@ -69,6 +69,10 @@ body .bottom-nav{background:#0b1612f7;border-color:var(--edge)}
  .v6-bodycard .v6-detail{margin-top:8px;padding:6px 8px 8px 12px;gap:4px}.v6-detail:not(.more) .v81-rest{display:none}
  .v6-detail .v81-more{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mint);font-size:13px;font-weight:700}.v6-detail.more .v81-more .icon{transform:rotate(180deg)}
  .v6-detail .v51-icon{width:40px;height:40px}.v6-detail .v6-trio div{padding:5px 8px}.v6-detail-h b,.v6-detail-h span{white-space:nowrap}.v6-detail-h span{min-width:0;overflow:hidden;text-overflow:ellipsis}.v6-detail .v6-trio b{font-size:15px}.v6-detail>.muted{margin:0 0 4px}.v81-rest{padding:4px 4px 4px 0}}
+.v81-mvs{display:grid;gap:6px;border-top:1px solid var(--edge);padding-top:10px}.v81-mvh{margin:4px 0 0;border-top:1px solid var(--edge);padding-top:10px;font-size:14px}.v81-mvh+.v81-mvs{border:0;padding-top:0}
+.v81-mvs>p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;font-size:14px}.v81-mvs>p span{font-size:12px;color:#a9beb4;white-space:nowrap}
+.v81-mv{border:1px solid var(--edge);border-radius:12px;background:#0b1612}.v81-mv summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 12px;cursor:pointer;list-style:none}.v81-mv summary::-webkit-details-marker{display:none}
+.v81-mv summary span{display:grid;min-width:0}.v81-mv summary b{font-size:14px}.v81-mv summary small{font-size:12px;color:#a9beb4}.v81-mv[open] summary .icon{transform:rotate(180deg)}.v81-mvb{padding:0 12px 12px}.v81-mvb>p{margin:0}
 .v81-hint{margin:10px 0 0}.v6-bodycard .v6-fold{margin-top:14px;background:#0d1712}
 
 /* Ảnh món ăn */
