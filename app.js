@@ -2127,14 +2127,19 @@ function v81card(title,sub,r,ms,heat){const one=ms.length===1,name=v81name(r.k).
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.v81-mv'))return;const old=d.querySelector('.v81-mvb');if(!d.open){old?.remove();return}if(old)return;const t=d.dataset.v81Mv;d.insertAdjacentHTML('beforeend',`<div class="v81-mvb"><p class="small">${esc(V3ex[t][3]||'')}</p>${v39player(t)}</div>`)},true);
 const v81back=id=>Math.cos(V81.view[id]?.api?.angle??V81.angle[id]??0)<0;
 const _v81widget=v6bodyWidget;
+// Người dùng chọn hiện cả hai, chỉ số đo hoặc chỉ tên cơ; máy nhớ lựa chọn này.
+const V81show=[['all','Cả hai'],['size','Số đo'],['name','Tên cơ']],V81showKey='vibuff-body-show';
+try{V81.show=localStorage.getItem(V81showKey)}catch(e){}if(!V81show.some(x=>x[0]===V81.show))V81.show='all';
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v81-show]');if(!b||V81.show===b.dataset.v81Show)return;V81.show=b.dataset.v81Show;try{localStorage.setItem(V81showKey,V81.show)}catch(err){}render()});
 v6bodyWidget=function(id,info){if(V81.fail)return _v81widget(id,info);
  const train=id==='prog'&&V6.bodyMode==='train',P=id==='prog'?v6plan():null,sel=V6.sel[id]||'',ring=sel?'':V81.ring[id]||'',tint={};
  for(const m in V6M){if(!v81has(m))continue;const c=info.color(m),t=V81tint[c.cls];if(ring)tint[m]=V6M[m][1]===ring?[.05,.62,.30,1]:t?[...t.slice(0,3),t[3]*.3]:[0,0,0,0];else if(t)tint[m]=[...t.slice(0,3),t[3]*(c.op?Number(c.op):1)]}V81.info[id]={tint};
  const delta=r=>r.dl?`<em class="${r.st}">${r.dl>0?'+':'−'}${nf(Math.abs(r.dl))}</em>`:'';
  const val=k=>{if(P)return P[k].now==null?'<b class="no">chưa đo</b>':`<b>${nf(P[k].now)}<i>${P[k].u}</i>${delta(P[k])}</b>`;const x=info.label(v81of(k)[0]);return x==='—'?'<b class="no">chưa đo</b>':`<b>${esc(x.replace(' cm',''))}<i>cm</i></b>`};
- const col=V81rings.map(([k,t])=>`<button type="button" class="v81-lab ${ring===k?'on':sel&&V6M[sel][1]===k?'rel':''}" data-v81-ring="${k}" aria-pressed="${ring===k}"><small>${t}</small>${val(k)}</button>`).join('');
- const rear=v81back(id),names=['front','back'].map(s=>V81names[s].map(([m,t,y])=>`<button type="button" class="v81-nm ${s} ${train?'':info.color(m).cls||''} ${sel===m?'on':ring&&V6M[m][1]===ring?'rel':''}" style="top:${y}%" data-v81-nm="${m}" aria-pressed="${sel===m}">${t}${train?`<small>${info.label(m)}</small>`:''}</button>`).join('')).join('');
+ const col=V81.show==='name'?'':V81rings.map(([k,t])=>`<button type="button" class="v81-lab ${ring===k?'on':sel&&V6M[sel][1]===k?'rel':''}" data-v81-ring="${k}" aria-pressed="${ring===k}"><small>${t}</small>${val(k)}</button>`).join('');
+ const rear=v81back(id),names=V81.show==='size'?'':['front','back'].map(s=>V81names[s].map(([m,t,y])=>`<button type="button" class="v81-nm ${s} ${train?'':info.color(m).cls||''} ${sel===m?'on':ring&&V6M[m][1]===ring?'rel':''}" style="top:${y}%" data-v81-nm="${m}" aria-pressed="${sel===m}">${t}${train?`<small>${info.label(m)}</small>`:''}</button>`).join('')).join('');
  return `<div class="v81-body" data-v81="${id}"><div class="v81-stage ${V81.zoom[id]?'zoomed':''} ${rear?'rear':''}" data-v81-slot="${id}"><p role="status">Đang tải mô hình cơ thể…</p><svg class="v81-lines" aria-hidden="true"></svg><div class="v81-col">${col}</div>${names}${sel?`<div class="v81-tag"><b>${V6M[sel][0]}</b><span>${esc(info.label(sel))}</span></div>`:''}</div>
+ <div class="v81-show" role="group" aria-label="Hiện trên mô hình"><span>Hiện</span><div class="v6-seg">${V81show.map(([k,t])=>`<button type="button" class="${V81.show===k?'on':''}" data-v81-show="${k}" aria-pressed="${V81.show===k}">${t}</button>`).join('')}</div></div>
  <div class="v81-ctrl"><button type="button" data-v81-turn="0">Trước</button><button type="button" data-v81-turn="1">Sau</button><button type="button" data-v81-zoom aria-pressed="${!!V81.zoom[id]}" ${sel?'':'disabled'}>${V81.zoom[id]?'Toàn thân':'Phóng to cơ'}</button></div>
  <p class="v81-src">Kéo để xoay, chạm vào cơ để chọn. Hình theo <a href="anatomy/LICENSE.txt" target="_blank" rel="noopener">BodyParts3D © DBCLS, CC BY 4.0</a>, đã chỉnh sửa.</p></div>`};
 // Bên trái: vòng đo ôm quanh người, vòng đang chọn có đường nối từ ô số đo. Bên phải: đường nối từ tên cơ tới đúng cơ đó. Vẽ lại theo góc xoay.

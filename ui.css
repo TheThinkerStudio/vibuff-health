@@ -52,6 +52,7 @@ body .bottom-nav{background:#0b1612f7;border-color:var(--edge)}
 .v81-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.v81-lines path{fill:none;stroke:#cfe5d9;stroke-opacity:.5}.v81-lines circle{fill:#e9f7ef}.v81-lines .on path{stroke:var(--mint);stroke-opacity:1}.v81-lines .on circle{fill:var(--mint)}
 .v81-stage:not(.ready) .v81-lines,.zoomed .v81-lines,.zoomed .v81-col,.zoomed .v81-nm,.zoomed.rear .v81-nm{display:none}
 .v81-lines path{stroke-opacity:.32}.v81-lines .ring path{stroke:#8fe9c0;stroke-opacity:.4}.v81-lines .ring .arc{stroke-width:1.6;stroke-opacity:.75}.v81-lines .rel path,.v81-lines .rel .arc{stroke:var(--mint);stroke-opacity:.9}.v81-lines .on path,.v81-lines .on .arc{stroke:var(--mint);stroke-opacity:1}.v81-lines .on .arc{stroke-width:3}
+.v81-show{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#a9beb4}.v81-show .v6-seg{flex:1;display:grid;grid-template-columns:repeat(3,1fr)}.v81-show .v6-seg button{min-height:44px;padding:0 6px}
 .v81-ctrl{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin:10px 0}
 .v81-ctrl button{min-height:44px;border-radius:12px;border:1px solid #2b4b3d;background:#183528;color:#dbffed;font-size:13px;font-weight:600}
 .v81-ctrl button:disabled{opacity:.45}.v81-ctrl [aria-pressed=true]{background:var(--mint);color:#031e10}
@@ -65,7 +66,7 @@ body .bottom-nav{background:#0b1612f7;border-color:var(--edge)}
 /* Điện thoại: chạm vào số đo chỉ hiện một dòng gọn ngay dưới mô hình, phần còn lại nằm trong nút Chi tiết. */
 @media(max-width:999px){.v6-bodycard:has(.v81-body){display:flex;flex-direction:column}.v6-bodycard>.v81-body{display:contents}
  .v6-bodycard .v81-stage{flex:none;height:clamp(340px,min(122vw,100svh - 206px - env(safe-area-inset-bottom)),540px);margin-top:6px}
- .v6-bodycard:has(.v81-body)>:is(.v6-legend,.v6-fold){order:3}.v6-bodycard .v81-ctrl{order:1}.v6-bodycard .v81-src{order:2}
+ .v6-bodycard:has(.v81-body)>:is(.v6-legend,.v6-fold){order:3}.v6-bodycard :is(.v81-show,.v81-ctrl){order:1}.v6-bodycard .v81-src{order:2}
  .v6-bodycard .v6-detail{margin-top:8px;padding:6px 8px 8px 12px;gap:4px}.v6-detail:not(.more) .v81-rest{display:none}
  .v6-detail .v81-more{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mint);font-size:13px;font-weight:700}.v6-detail.more .v81-more .icon{transform:rotate(180deg)}
  .v6-detail .v51-icon{width:40px;height:40px}.v6-detail .v6-trio div{padding:5px 8px}.v6-detail-h b,.v6-detail-h span{white-space:nowrap}.v6-detail-h span{min-width:0;overflow:hidden;text-overflow:ellipsis}.v6-detail .v6-trio b{font-size:15px}.v6-detail>.muted{margin:0 0 4px}.v81-rest{padding:4px 4px 4px 0}}
