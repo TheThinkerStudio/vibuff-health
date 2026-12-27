@@ -18,8 +18,9 @@ function load(){
   const index=take(Uint16Array,h.i),nor=weave(take(Int8Array,h.v*3),3,x=>x/127),info=new Uint8Array(h.v*4)
   for(let c=0;c<4;c++){const a=take(Uint8Array,h.v);for(let i=0;i<h.v;i++)info[i*4+c]=a[i]}
   // Tâm và cỡ từng nhóm cơ, để phóng to đúng chỗ.
-  const box={};for(let i=0;i<h.v;i++){const k=h.keys[info[i*4+2]];if(k)(box[k]??=new T.Box3()).expandByPoint(new T.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]))}
-  return {pos,index,nor,info,keys:h.keys,box}
+  const box={},mid={};for(let i=0;i<h.v;i++){const k=h.keys[info[i*4+2]];if(!k)continue;const p=new T.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]);(box[k]??=new T.Box3()).expandByPoint(p);const m=mid[k]??=[new T.Vector3(),0];m[0].add(p);m[1]++}
+  for(const k in mid)mid[k]=mid[k][0].divideScalar(mid[k][1])
+  return {pos,index,nor,info,keys:h.keys,box,mid}
  })().catch(e=>{assets=null;throw e})
 }
 
@@ -96,8 +97,12 @@ window.createTarget=function(canvas,select,angle=0,{onready,onerror,onframe,zoom
   paint(k){key=k;setKey();zoom?glide():draw()},
   tint(by){tintBy=by;setKey()},
   // Vị trí trên màn hình của một nhóm cơ, nửa bên trái hoặc bên phải khung nhìn.
-  at(k,left){const b=data?.box[k];if(!b)return null;const c=b.getCenter(new T.Vector3()),w=canvas.clientWidth,h=canvas.clientHeight;body.updateMatrixWorld()
+  at(k,left){const c=data?.mid[k];if(!c)return null;const w=canvas.clientWidth,h=canvas.clientHeight;body.updateMatrixWorld()
    const p=[1,-1].map(s=>new T.Vector3(c.x*s,c.y,c.z).applyMatrix4(body.matrixWorld).project(camera)).map(q=>[(q.x+1)/2*w,(1-q.y)/2*h]).sort((a,b)=>a[0]-b[0]);return p[left?0:1]},
+  // Vòng đo quanh thân hoặc quanh một bên tay, chân: [tâm x, tâm y, nửa bề ngang] trên màn hình, đổi theo góc xoay.
+  ring([x,y,z,rx,rz],left){if(!data)return null;const w=canvas.clientWidth,h=canvas.clientHeight,a=body.rotation.y;body.updateMatrixWorld()
+   const at=q=>{q.project(camera);return [(q.x+1)/2*w,(1-q.y)/2*h]},c=[x,-x].map(i=>at(new T.Vector3(i,y,z).applyMatrix4(body.matrixWorld))).sort((a,b)=>a[0]-b[0])[left?0:1]
+   return [...c,Math.hypot(rx*Math.cos(a),rz*Math.sin(a))*w/(camera.right-camera.left)]},
   focus(on){zoom=on;glide()},
   close(){closed=true;cancelAnimationFrame(raf);obs.disconnect();meshes[0]?.geometry.dispose();mat?.dispose();renderer.dispose();renderer.forceContextLoss()}
  }
