@@ -2238,15 +2238,17 @@ V37avoid.shoulder[1].push('Dumbbell Shoulder Press','Dumbbell Lateral Raise','Ca
 Object.assign(V37swap,{'Dumbbell Shoulder Press':'Reverse Pec Deck','Dumbbell Lateral Raise':'Reverse Pec Deck','Cable Lateral Raise':'Reverse Pec Deck','Overhead Cable Triceps Extension':'Triceps Pushdown'});
 
 // ---------- Khung V-Taper cho người đã tập quen: [bài, hiệp, rep thấp, rep cao] ----------
+// V8.4: mỗi bài tối đa 3 hiệp. Số hiệp dư chuyển sang bài khác, nên buổi tập có 6–7 bài nhưng tổng số hiệp gần như cũ.
+// Hai bài trong cùng buổi không được trùng bài thay thế (alternatives), vì tích bài này sẽ tính luôn bài kia.
 const V82day={
- push1:['Ngực, vai & tay sau A',2,0,[['Incline Dumbbell Press',4,6,10],['Machine Chest Press',3,8,12],['Cable Chest Fly',3,12,15],['Dumbbell Lateral Raise',4,12,20],['Triceps Pushdown',3,10,15]]],
- pull1:['Lưng & tay trước A',2,1,[['Pull-up',4,6,10],['Chest-supported Row Machine',3,8,12],['One-arm Cable Pulldown',3,10,12],['Reverse Pec Deck',3,12,20],['Incline Dumbbell Curl',3,10,12]]],
- leg1:['Chân & bụng A',2,0,[['Hack Squat Machine',4,6,10],['Romanian Deadlift',3,8,10],['Leg Extension',3,12,15],['Standing Calf Raise',4,10,15],['Cable Crunch',3,10,15]]],
- push2:['Vai, ngực & tay sau B',2,1,[['Dumbbell Shoulder Press',3,8,10],['Incline Machine Press',3,8,12],['Cable Lateral Raise',5,12,20],['Pec Deck Fly',2,12,15],['Overhead Cable Triceps Extension',3,10,15]]],
- pull2:['Lưng, vai & tay trước B',2,1,[['Lat Pulldown',4,8,12],['Seated Cable Row',3,8,12],['Straight-arm Pulldown',3,12,15],['Dumbbell Lateral Raise',4,15,20],['Hammer Curl',3,10,12]]],
- leg2:['Chân, mông & bụng B',2,0,[['Leg Press',4,10,12],['Hip Thrust Machine',3,8,12],['Seated Leg Curl',3,10,15],['Standing Calf Raise',4,12,15],['Hanging Knee Raise',3,10,15]]],
- up1:['Thân trên A',3,1,[['Incline Dumbbell Press',4,6,10],['Pull-up',4,6,10],['Chest-supported Row Machine',3,8,12],['Dumbbell Lateral Raise',4,12,20],['Triceps Pushdown',3,10,15],['Incline Dumbbell Curl',3,10,12]]],
- up2:['Thân trên B',3,1,[['Dumbbell Shoulder Press',3,8,10],['Lat Pulldown',4,8,12],['Incline Machine Press',3,8,12],['Cable Lateral Raise',4,12,20],['Overhead Cable Triceps Extension',3,10,15],['Hammer Curl',3,10,12]]]};
+ push1:['Ngực, vai & tay sau A',2,0,[['Incline Dumbbell Press',3,6,10],['Machine Chest Press',3,8,12],['Cable Chest Fly',3,12,15],['Dumbbell Lateral Raise',3,12,20],['Triceps Pushdown',3,10,15],['Cable Reverse Fly',2,12,20]]],
+ pull1:['Lưng & tay trước A',2,1,[['Pull-up',3,6,10],['Chest-supported Row Machine',3,8,12],['One-arm Cable Pulldown',3,10,12],['Reverse Pec Deck',3,12,20],['Incline Dumbbell Curl',3,10,12],['Cable Wrist Curl',2,12,15]]],
+ leg1:['Chân & bụng A',2,0,[['Hack Squat Machine',3,6,10],['Romanian Deadlift',3,8,10],['Leg Extension',3,12,15],['Standing Calf Raise',3,10,15],['Cable Crunch',3,10,15],['Hip Abduction Machine',2,12,15]]],
+ push2:['Vai, ngực & tay sau B',2,1,[['Dumbbell Shoulder Press',3,8,10],['Incline Machine Press',3,8,12],['Cable Lateral Raise',3,12,20],['Pec Deck Fly',2,12,15],['Overhead Cable Triceps Extension',3,10,15],['Seated Lateral Raise',2,15,20]]],
+ pull2:['Lưng, vai & tay trước B',2,1,[['Lat Pulldown',3,8,12],['Seated Cable Row',3,8,12],['Straight-arm Pulldown',3,12,15],['Machine Lateral Raise',3,15,20],['Hammer Curl',3,10,12],['Face Pull',2,12,20]]],
+ leg2:['Chân, mông & bụng B',2,0,[['Leg Press',3,10,12],['Hip Thrust Machine',3,8,12],['Seated Leg Curl',3,10,15],['Seated Calf Raise',3,12,15],['Hanging Knee Raise',3,10,15],['Pallof Press',2,10,15]]],
+ up1:['Thân trên A',3,1,[['Incline Dumbbell Press',3,6,10],['Pull-up',3,6,10],['Chest-supported Row Machine',3,8,12],['Dumbbell Lateral Raise',3,12,20],['Triceps Pushdown',3,10,15],['Incline Dumbbell Curl',3,10,12],['Reverse Pec Deck',2,12,20]]],
+ up2:['Thân trên B',3,1,[['Dumbbell Shoulder Press',3,8,10],['Lat Pulldown',3,8,12],['Incline Machine Press',3,8,12],['Cable Lateral Raise',3,12,20],['Overhead Cable Triceps Extension',3,10,15],['Hammer Curl',3,10,12],['Seated Cable Row',2,10,12]]]};
 const V82week={4:['leg1','up1','leg2','up2'],5:['push1','pull1','leg1','up2','leg2'],6:['push1','pull1','leg1','push2','pull2','leg2']};
 
 // ---------- Nhóm cơ ưu tiên ----------
@@ -2259,7 +2261,7 @@ const V82g={
  dui:{n:'Đùi',k:'thigh_cm',m:['quads','hams'],pain:'knee',pool:{low:['Leg Extension','Seated Leg Curl']}},
  mong:{n:'Mông',m:['glutes'],pain:'back',pool:{low:['Hip Abduction Machine','Hip Thrust Machine']}},
  bap:{n:'Bắp chân',k:'calf_cm',m:['calves'],pool:{}}};
-const V82part={full:['up','low'],fa:['up','low'],fb:['up','low'],a:['up','low'],b:['up','low'],c:['up','low'],l1:['low'],l2:['low'],u1:['up'],u2:['up'],push:['push'],push2:['push'],pull:['pull'],pull2:['pull']};
+const V82part={full:['up','low'],fa:['up','low'],fb:['up','low'],a:['up','low'],b:['up','low'],c:['up','low'],l1:['low'],l2:['low'],u1:['up'],u2:['up'],push:['push'],push2:['push'],pull:['pull'],pull2:['pull'],push1:['push'],pull1:['pull'],leg1:['low'],leg2:['low'],up1:['up'],up2:['up']};
 const V82comp=new Set(['Leg Press','Hack Squat Machine','Goblet Squat','Romanian Deadlift','Hip Thrust Machine','Machine Chest Press','Incline Machine Press','Incline Dumbbell Press','Shoulder Press Machine','Dumbbell Shoulder Press','Lat Pulldown','Assisted Pull-up Machine','Pull-up','Seated Cable Row','Chest-supported Row Machine']);
 const v82hits=(g,ex)=>V82g[g].m.includes(v6musclesOf(ex)[0]);
 const v82pct=x=>Math.round(x*100)+'%';
@@ -2278,6 +2280,31 @@ function v82focus(){const p=v37prefs(),pick=p.focus??'auto',mode=v3mode(),d=v38d
  else f.list=lag.slice(0,slots);
  return f}
 
+// ---------- V8.4 · Ít hiệp hơn mỗi bài, nhiều bài hơn ----------
+// Bài thêm cho nhóm ưu tiên khi các bài đang có đã đủ 3 hiệp, theo phần thân của buổi.
+const V84more={
+ vai:{push:['Cable Lateral Raise','Machine Lateral Raise','Seated Lateral Raise','Dumbbell Lateral Raise'],pull:['Face Pull','Reverse Pec Deck','Cable Reverse Fly'],up:['Seated Lateral Raise','Face Pull','Dumbbell Lateral Raise','Reverse Pec Deck','Machine Lateral Raise']},
+ nguc:{push:['Low-to-High Cable Fly','Cable Chest Fly','Pec Deck Fly'],up:['Cable Chest Fly','Low-to-High Cable Fly','Pec Deck Fly']},
+ lung:{pull:['Single-arm Cable Row','Straight-arm Pulldown','One-arm Cable Pulldown'],up:['Straight-arm Pulldown','One-arm Cable Pulldown','Single-arm Cable Row']},
+ tay:{push:['Overhead Cable Triceps Extension','Triceps Pushdown'],pull:['Hammer Curl','Incline Dumbbell Curl','Preacher Curl Machine'],up:['Hammer Curl','Overhead Cable Triceps Extension','Incline Dumbbell Curl','Triceps Pushdown']},
+ dui:{low:['Cable Split Squat','Leg Extension','Romanian Deadlift','Seated Leg Curl','Goblet Squat']},
+ mong:{low:['Glute Kickback Machine','Hip Abduction Machine','Hip Thrust Machine']},
+ bap:{low:['Seated Calf Raise','Standing Calf Raise']}};
+// Bài đã có trong tuần thì lần sau đổi sang bài khác cùng nhóm cơ; bài chính nhiều khớp chỉ đổi sang bài nhiều khớp (người đã tập quen; người mới giữ bài cũ để quen động tác).
+const V84alt={'Machine Chest Press':['Incline Dumbbell Press','Standing Cable Chest Press'],'Incline Machine Press':['Incline Dumbbell Press','Low-to-High Cable Fly'],'Pec Deck Fly':['Cable Chest Fly','Low-to-High Cable Fly'],
+ 'Shoulder Press Machine':['Dumbbell Shoulder Press'],'Machine Lateral Raise':['Cable Lateral Raise','Dumbbell Lateral Raise','Seated Lateral Raise'],'Reverse Pec Deck':['Face Pull','Cable Reverse Fly'],
+ 'Lat Pulldown':['One-arm Cable Pulldown','Pull-up'],'Seated Cable Row':['Single-arm Cable Row','Chest-supported Row Machine'],'Chest-supported Row Machine':['Seated Cable Row'],'Assisted Pull-up Machine':['One-arm Cable Pulldown','Pull-up'],'Straight-arm Pulldown':['One-arm Cable Pulldown'],
+ 'Preacher Curl Machine':['Hammer Curl','Incline Dumbbell Curl'],'Triceps Pushdown':['Overhead Cable Triceps Extension'],'Cable Wrist Curl':['Cable Reverse Curl'],
+ 'Leg Press':['Hack Squat Machine','Goblet Squat'],'Hack Squat Machine':['Goblet Squat','Cable Split Squat'],'Seated Leg Curl':['Leg Curl','Romanian Deadlift'],'Hip Thrust Machine':['Romanian Deadlift','Glute Kickback Machine'],'Hip Abduction Machine':['Glute Kickback Machine'],
+ 'Standing Calf Raise':['Seated Calf Raise'],'Seated Calf Raise':['Standing Calf Raise'],'Ab Crunch Machine':['Cable Crunch','Hanging Knee Raise'],'Pallof Press':['Cable Woodchop','Hanging Knee Raise']};
+function v84clash(list,e){const a=alternatives[e]?.[0];return list.some(x=>{const b=alternatives[x]?.[0];return x===e||b===e||a===x||(a&&a===b)})}
+function v84vary(plan,bad){const seen=new Set();for(const d of plan)d.ex.forEach((e,i)=>{if(seen.has(e)){const rest=d.ex.filter((_,k)=>k!==i),need=v74groups([e]),c=(V84alt[e]||[]).find(x=>!seen.has(x)&&!bad.has(x)&&!v84clash(rest,x)&&(i>=d.main||!V82comp.has(e)||V82comp.has(x))&&need.every(g=>v74groups([x]).includes(g)));if(c)d.ex[i]=c}seen.add(d.ex[i])})}
+// Thêm 1 bài 2 hiệp cho nhóm g vào buổi ít bài nhất còn chỗ (tối đa 7 bài), ưu tiên bài chưa có trong tuần.
+function v84add(plan,g,bad,dose){const used=new Set(plan.flatMap(d=>d.ex)),days=plan.filter(d=>d.ex.length<7).sort((p,q)=>p.ex.length-q.ex.length||v82sets([p],g)-v82sets([q],g));
+ for(const fresh of [true,false])for(const d of days){const e=(V82part[d.key]||[]).flatMap(p=>V84more[g]?.[p]||[]).find(x=>!bad.has(x)&&!v84clash(d.ex,x)&&(!fresh||!used.has(x)));if(!e)continue;
+  const [,lo,hi]=dose(e);d.ex.push(e);d.rx[e]={sets:2,lo,hi};return true}
+ return false}
+
 // ---------- Liều tập từng bài ----------
 function v82dose(ex,main,mode,light,cl){const m0=v6musclesOf(ex)[0],small=['calves','abs','obliques','tibialis','forearm'].includes(m0),comp=V82comp.has(ex);
  if(cl)return comp?[2,10,12]:[2,12,15];
@@ -2290,18 +2317,22 @@ function v82sets(days,g){return days.reduce((a,d)=>a+d.ex.reduce((s,e)=>s+(v82hi
 const _v82plan=v3plan;
 function v82build(lv,f){const mode=v3mode(),b=v3body(),days=trainingDays(),cl=v37needsClearance(),light=state.profile?.training_level!=='experienced'||cl||b.bmi===null||b.bmi>=30||b.bmi<18.5,
   avoid=v37prefs().avoid,bad=new Set(avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[])),tpl=mode==='v'&&!light&&V82week[days];
- const plan=tpl?tpl.map(k=>{const [name,main,walk,list]=V82day[k],rx={},ex=[];list.forEach(([t,s,lo,hi])=>{const e=bad.has(t)?V37swap[t]:t;if(e&&!rx[e]){rx[e]={sets:s,lo,hi};ex.push(e)}});return {name,key:k,main,ex,rx,cardio:walk?15:0,walk:walk?'Incline Treadmill Walk':null}})
+ const plan=tpl?tpl.map(k=>{const [name,main,walk,list]=V82day[k],rx={},ex=[];list.forEach(([t,s,lo,hi])=>{const e=bad.has(t)?V37swap[t]:t;if(e&&!v84clash(ex,e)){rx[e]={sets:s,lo,hi};ex.push(e)}});return {name,key:k,main,ex,rx,cardio:walk?15:0,walk:walk?'Incline Treadmill Walk':null}})
   :_v82plan(0).map(d=>({name:d.name,key:d.key,main:d.main,ex:d.ex.slice(0,-1),rx:null,cardio:d.cardio,walk:d.ex.at(-1)}));
+ if(!tpl&&!light)v84vary(plan,bad);
  const own=f.list.filter(x=>x.src!=='goal').map(x=>x.g),hot=f.list.map(x=>x.g);
  // Đổi tối đa 2 bài bổ trợ mỗi tuần sang bài đánh thẳng vào nhóm ưu tiên, miễn mọi nhóm cơ khác vẫn đủ số buổi như cũ (tối thiểu 2).
  if(!tpl&&!cl&&days>1){let left=2;const cov=v82cover(plan);for(const g of own)for(const d of plan){if(!left)break;if(d.ex.filter(e=>v82hits(g,e)).length>1)continue;
-  const add=(V82part[d.key]||[]).flatMap(p=>V82g[g].pool[p]||[]).find(e=>!d.ex.includes(e)&&!bad.has(e));if(!add)continue;
-  for(let i=d.ex.length-1;i>=d.main;i--){const old=d.ex[i];if(hot.some(h=>v82hits(h,old)))continue;d.ex[i]=add;if(v82cover(plan).every((c,k)=>c>=Math.min(2,cov[k]))){left--;break}d.ex[i]=old}}}
+  const used=new Set(plan.flatMap(x=>x.ex)),can=(V82part[d.key]||[]).flatMap(p=>[...(V82g[g].pool[p]||[]),...(light?[]:V84more[g]?.[p]||[])]).filter(e=>!d.ex.includes(e)&&!bad.has(e)),add=(!light&&can.find(e=>!used.has(e)))||can[0];if(!add||v84clash(d.ex.slice(0,d.main),add))continue;
+  for(let i=d.ex.length-1;i>=d.main;i--){const old=d.ex[i];if(hot.some(h=>v82hits(h,old))||v84clash(d.ex.filter(e=>e!==old),add))continue;d.ex[i]=add;if(v82cover(plan).every((c,k)=>c>=Math.min(2,cov[k]))){left--;break}d.ex[i]=old}}}
  for(const d of plan){if(!d.rx){d.rx={};d.ex.forEach((e,i)=>{const [sets,lo,hi]=v82dose(e,i<d.main,mode,light,cl);d.rx[e]={sets,lo,hi}})}
   if(!tpl&&own.length){const front=l=>[...l.filter(e=>own.some(g=>v82hits(g,e))),...l.filter(e=>!own.some(g=>v82hits(g,e)))];d.ex=[...front(d.ex.slice(0,d.main)),...front(d.ex.slice(d.main))]}}
- // Thêm hiệp: người mới tối đa +2, người quen +4 cho nhóm thứ nhất và +2 cho nhóm thứ hai, có trần mỗi tuần.
- if(!cl)f.list.forEach((x,i)=>{let left=!light&&i===0&&mode!=='cut'&&mode!=='health'?4:2;const cap=light?10:16,hits=plan.flatMap(d=>d.ex.filter(e=>v82hits(x.g,e)).map(e=>[d.rx[e],V82comp.has(e)]));
-  while(left&&v82sets(plan,x.g)<cap){const t=hits.filter(([r,c])=>r.sets<(light?3:c?4:5)).sort((p,q)=>p[0].sets-q[0].sets)[0];if(!t)break;t[0].sets++;left--}});
+ // Thêm khối lượng cho nhóm ưu tiên: người mới tối đa +2 hiệp, người quen +4 cho nhóm thứ nhất và +2 cho nhóm thứ hai, có trần mỗi tuần.
+ // V8.4: không bài nào bị cộng quá 3 hiệp; đủ 3 rồi thì người đã quen được thêm bài khác.
+ if(!cl)f.list.forEach((x,i)=>{let left=!light&&i===0&&mode!=='cut'&&mode!=='health'?4:2;const cap=light?10:16;
+  while(left>0&&v82sets(plan,x.g)<cap){const t=plan.flatMap(d=>d.ex.filter(e=>v82hits(x.g,e)).map(e=>d.rx[e])).filter(r=>r.sets<3).sort((p,q)=>p.sets-q.sets)[0];
+   if(t){t.sets++;left--;continue}
+   if(light||left<2||!v84add(plan,x.g,bad,e=>v82dose(e,false,mode,light,cl)))break;left-=2}});
  return plan.map(d=>{let main=d.ex.slice(0,d.main),acc=d.ex.slice(d.main),cardio=d.cardio;
   if(cardio&&!cl&&f.pick!=='none'&&f.waist>=.5)cardio=Math.min(20,cardio+5);
   if(lv===1){if(acc.length>1)acc=acc.slice(0,-1);if(cardio)cardio=Math.max(10,cardio-5)}
@@ -2351,7 +2382,7 @@ function v82panel(){const f=v82focus(),now=v82build(0,f),raw=v82build(0,{...f,li
  ${rows?`<ul class="v82-why">${rows}</ul>`:`<p class="small">${none}</p>`}${cl?'<p class="small">Bạn có khai báo bệnh nền nên app giữ mức nhẹ, không cộng thêm hiệp.</p>':''}
  ${f.waist>=.5&&f.pick!=='none'&&!cl?`<p class="small">Eo bằng ${v82pct(f.waist)} chiều cao (nên dưới 50%): cardio dài hơn, tối đa 20 phút.</p>`:''}
  ${need?`<div class="v82-need"><span>${need}</span><button type="button" class="btn btn-ghost btn-sm" data-v6-open="measure">Nhập số đo</button></div>`:''}
- <p class="form-note">Chọn tối đa 2 nhóm nếu muốn tự quyết. Mốc theo chiều cao chỉ để so sánh các nhóm cơ với nhau và đang nghiêng về nam giới; nữ nên tự chọn nhóm. Lựa chọn lưu trên máy này.</p></div>`}
+ <p class="form-note">Mỗi bài tối đa 3 hiệp${v3mode()==='strength'?' (bài chính nặng của mục tiêu sức mạnh: 4)':''}. Nhóm cơ cần thêm sẽ được thêm bài khác, không dồn hiệp vào một bài.</p><p class="form-note">Chọn tối đa 2 nhóm nếu muốn tự quyết. Mốc theo chiều cao chỉ để so sánh các nhóm cơ với nhau và đang nghiêng về nam giới; nữ nên tự chọn nhóm. Lựa chọn lưu trên máy này.</p></div>`}
 const _v82card=v51card;
 v51card=function(){const html=_v82card(),p=v51plan();if(!html||!p)return html;const f=v82focus(),items=p.day.ex.map(b=>v51item(b,p.day));return v6dom(html,r=>{
  const li=[...r.querySelectorAll('.v51-preview > li:not(.v62-sec)')];items.forEach((x,i)=>{const s=li[i]?.querySelector('small');if(!s||x.kind==='walk')return;s.textContent=[v51target(x),x.w?nf(x.w)+' kg':'','nghỉ '+v82sec(v82rest(x)),x.saved?'đã xong':''].filter(Boolean).join(' · ');if(x.hot)li[i].querySelector('strong').insertAdjacentHTML('beforeend',' <i class="v82-hot">Ưu tiên</i>')});

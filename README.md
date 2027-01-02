@@ -22,3 +22,13 @@ Giáo án và thực đơn tính theo số đo của từng người (lớp `V82
 - `v82next()` gợi ý tạ và rep hôm nay từ lần tập trước.
 - `v82kcal()`, `v82protein()`, `v82menu()` tính calo, đạm và chia thực đơn 5 bữa.
 - Đổi giáo án thì kiểm tra lại `v82cover()` ở mọi số buổi, mục tiêu, trình độ, số đo và khai báo đau: mỗi nhóm cơ phải còn ít nhất 2 buổi mỗi tuần.
+
+## Bản 8.4
+
+Mỗi bài ít hiệp hơn, mỗi tuần nhiều bài hơn (phần `V84` nằm trong lớp `V82`).
+
+- Mỗi bài tối đa 3 hiệp. Ngoại lệ: bài chính nặng của mục tiêu sức mạnh (4–6 rep) giữ 4 hiệp.
+- Khung V-Taper `V82day` có 6–7 bài mỗi buổi. Số hiệp cắt khỏi một bài chuyển sang bài khác.
+- `v84add()`: nhóm cơ ưu tiên đã đủ 3 hiệp mỗi bài thì thêm bài mới 2 hiệp, mỗi buổi tối đa 7 bài tạ.
+- `v84vary()`: người đã tập quen, bài đã có trong tuần thì buổi sau đổi sang bài cùng nhóm cơ. Người mới giữ bài cũ để quen động tác.
+- `v84clash()`: hai bài cùng buổi không nên trùng bài thay thế, vì tích bài này sẽ tính luôn bài kia. Khung cũ `V74day` còn cặp Hip Thrust Machine / Back Extension.
