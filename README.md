@@ -32,3 +32,12 @@ Mỗi bài ít hiệp hơn, mỗi tuần nhiều bài hơn (phần `V84` nằm t
 - `v84add()`: nhóm cơ ưu tiên đã đủ 3 hiệp mỗi bài thì thêm bài mới 2 hiệp, mỗi buổi tối đa 7 bài tạ.
 - `v84vary()`: người đã tập quen, bài đã có trong tuần thì buổi sau đổi sang bài cùng nhóm cơ. Người mới giữ bài cũ để quen động tác.
 - `v84clash()`: hai bài cùng buổi không nên trùng bài thay thế, vì tích bài này sẽ tính luôn bài kia. Khung cũ `V74day` còn cặp Hip Thrust Machine / Back Extension.
+
+## Bản 8.5
+
+Dễ đọc, dễ bấm hơn (lớp `V85` ở cuối `app.js`, phần `V8.5` ở cuối `ui.css`). Màu, font và bố cục giữ nguyên.
+
+- Chữ trong app từ 12px, vùng bấm của nút từ 44px. Thêm nút mới thì giữ hai mức này.
+- Nút Quay lại: `v85sync()` ghi mỗi màn hình thành một mốc lịch sử, `popstate` mở lại màn hình trước và vị trí cuộn. Đang tập mà lùi thì buổi tập tạm dừng, không mất.
+- Trang mới phải đổi `state.page` rồi gọi `render()` để nút Quay lại hoạt động.
+- Biểu đồ số đo vẽ bằng khung 360 đơn vị trên điện thoại và 640 trên máy tính, để chữ trục không bị thu nhỏ.
