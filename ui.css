@@ -97,3 +97,36 @@ body .bottom-nav{background:#0b1612f7;border-color:var(--edge)}
 .v82-tip{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;color:var(--mint);font-size:14px;font-weight:600;line-height:1.45}.v82-tip .icon{flex:none;margin-top:2px}
 .v82-menu li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--edge)}.v82-menu li:first-child{border-top:0;padding-top:2px}
 .v82-menu li>div{min-width:0;display:grid;gap:2px}.v82-menu span{color:#cfe0d6;font-size:14px;line-height:1.45}.v82-menu small{color:#a2b6ac}.v82-menu .btn{flex:none;min-height:44px}
+
+/* V8.5 · Dễ đọc, dễ bấm (theo bộ quy tắc UI/UX Pro Max: chữ từ 12px, vùng bấm từ 44px, thấy rõ ô đang chọn) */
+.main :is(.v6-tile small,.v6-tile em,.v6-tile b i,.v6-sel span,.v6-legend span,.v6-fc-h span,.v6-dl,.v6-wd small,.v62-sec span,.v62-sec small,.v6-date small,.v78-start em,.v81-nm,.v81-nm small,.v81-lab small,.v81-lab em,.v81-lab i,.v81-lab b.no),.main .site-footer,.main .form-note a,.sidebar-label{font-size:12px}
+:is(.main,.sidebar,.auth-card,.v7-pub) .tag,.main :is(.v51-preview small,.v4-pr,.v4-pr-dot,.v82-hot,.v44-cable,.v62-ready small,.v6-streak-best small,.v4-session-date small,.vf39-vid small,.v3-exrow>small,.v31-alt small,.v31-alt small strong,.v82-why small,.form-note,thead th,thead th small,.v6-pred small,.vf-chart~p),.v51 :is(.v51-ring small,.v51-next small,.v51-step small),.v7-pub figcaption small{font-size:12px}
+small{font-size:max(12px,.8333em)}.main :is(.v4-group-pick small,.v53-sum small,.v53-ring small,.v82-menu small,td small,th small,.v6-fc-h~* small,.program-header p,.v6-legend){font-size:max(12px,.8333em)}
+.main .section-head p{font-size:max(12px,.86em)}
+.main .btn-sm{font-size:13px;min-height:44px}.main .btn-text.btn-sm{padding-inline:10px}.main .btn{min-height:44px}.v7-pub .btn-sm{min-height:44px;font-size:14px}
+.bottom-nav button{min-height:48px;min-width:56px}body .bottom-nav button span{font-size:12px}
+.v7-ava,.main .v51-icon,.v51 .v51-icon,.v6-bodycard .v6-detail .v51-icon{width:44px;height:44px}
+.main :is(.v53-meals,.v53-cats,.v53-portion,.v7-chips,.v6-seg,.v62-opts) button{min-height:44px}.main .v62-opts button{font-size:13px;padding-inline:14px}
+.main .tiny-delete{min-width:44px;min-height:44px;display:inline-grid;place-items:center;color:#a2b6ac}
+.v53-manual>summary,.vf37-how>summary{min-height:44px;display:flex;align-items:center;gap:8px}
+.v53-manual>summary::before{content:'';flex:none;width:8px;height:8px;margin:0 4px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}.v53-manual[open]>summary::before{transform:rotate(135deg)}.v53-manual>summary::-webkit-details-marker{display:none}
+/* Chấm chọn bài: hình vẫn nhỏ, vùng bấm rộng */
+.v44-dots{gap:0}.v44-dots button,.v44-dots button.on,.v44-dots button.done{position:relative;width:28px;height:44px;border:0;background:none;transform:none}
+.v44-dots button::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--mint)}.v44-dots button.done::after{background:#1f7a49}.v44-dots button.on::after{width:13px;height:13px;background:var(--mint)}
+input[type=checkbox],input[type=radio]{accent-color:var(--mint)}.main label:not(.switch)>input[type=checkbox]:not(.switch){width:22px;height:22px;flex:none}
+:is(a,input,select,textarea,[tabindex="0"]):focus-visible{outline:2px solid var(--mint);outline-offset:2px}#noi-dung:focus{outline:none}
+.sidebar .nav-item.active .icon{color:var(--mint)}
+.v6-wd.future span{opacity:1;color:#8fa59a;border-style:dashed}.v6-tile.empty b{color:#8fa59a}
+.main .v6-subhead{margin:18px 2px 8px}
+.v51 h2,.auth-card h2{text-transform:none}.auth-card .v7-back{display:flex;width:max-content;min-height:44px}
+.v51,.v4-ring,.v53-sum,.v6-tile,.v75-tbl,.v46-row{font-variant-numeric:tabular-nums}
+.v81-col{width:100px}.v81-lab{letter-spacing:-.02em}.v81-nm{width:78px}
+@media(max-width:359px){.v81-col{width:96px}.v81-lab{padding-left:5px}.v81-nm{width:74px;letter-spacing:-.03em}}
+.v53-mform .v85-f{display:grid;gap:6px;font-size:13px;font-weight:600;color:#cfe0d6;min-width:0}.v53-mform .v85-f input{width:100%;font-weight:400}.v53-mform>.btn{align-self:end}
+@media(max-width:560px){.v53-mform .v85-f.name{grid-column:1/-1}}
+.input-group:has(.v85-eye){position:relative}.input-group:has(.v85-eye) .input{padding-right:72px}
+.v85-eye{position:absolute;right:4px;bottom:2px;min-width:60px;height:44px;border:0;background:none;color:var(--mint);font-size:13px;font-weight:700;cursor:pointer}
+.v85-skip{position:fixed;left:12px;top:-80px;z-index:5000;padding:12px 18px;border-radius:12px;background:var(--mint);color:#031e10;font-weight:700}.v85-skip:focus{top:12px}
+.main label:has(>input[type=checkbox]:not(.switch)){min-height:44px;align-items:center}
+.main h2{text-transform:none}
+@media(max-width:359px){.v6-tile{padding-inline:7px}.v6-tile :is(small,em){letter-spacing:-.03em;white-space:nowrap}}
